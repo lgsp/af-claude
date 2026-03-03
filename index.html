@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>MP2I — 8.2 Automates finis</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0d0f13;
+    --surface: #141720;
+    --surface2: #1c1f2b;
+    --border: #272b3a;
+    --accent: #5b8af5;
+    --accent2: #e8655a;
+    --accent3: #52c9a0;
+    --accent4: #f0b84a;
+    --accent5: #b87af5;
+    --text: #e4e8f4;
+    --muted: #7880a0;
+    --code-bg: #10121a;
+    --seen-bg: #111e17;
+    --seen-border: #1e3d2a;
+    --radius: 10px;
+    --font-serif: 'DM Serif Display', Georgia, serif;
+    --font-mono: 'DM Mono', monospace;
+    --font-sans: 'Outfit', system-ui, sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: var(--font-sans); font-weight: 300; line-height: 1.7; min-height: 100vh; }
+
+  /* NAV */
+  nav {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(13,15,19,.93); backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--border);
+    padding: .55rem 1.5rem; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap;
+  }
+  .brand { font-family: var(--font-mono); font-size: .76rem; color: var(--muted); margin-right: .4rem; }
+  .brand span { color: var(--accent); }
+  nav a { font-size: .72rem; font-family: var(--font-mono); color: var(--muted); text-decoration: none; padding: .22rem .48rem; border-radius: 4px; transition: all .18s; }
+  nav a:hover, nav a.active { color: var(--text); background: var(--surface2); }
+  .sep { color: var(--border); font-size: .8rem; }
+
+  /* HERO */
+  .hero { max-width: 900px; margin: 0 auto; padding: 3.5rem 1.5rem 1.8rem; }
+  .hero-meta { display: flex; gap: .45rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+  .badge { font-family: var(--font-mono); font-size: .67rem; padding: .18rem .5rem; border-radius: 20px; border: 1px solid; }
+  .b-s2 { color: var(--accent4); border-color: var(--accent4); background: rgba(240,184,74,.08); }
+  .b-lang { color: var(--accent3); border-color: var(--accent3); background: rgba(82,201,160,.08); }
+  .b-th { color: var(--accent); border-color: var(--accent); background: rgba(91,138,245,.08); }
+  .b-lien { color: var(--accent5); border-color: var(--accent5); background: rgba(184,122,245,.08); }
+  .hero h1 { font-family: var(--font-serif); font-size: clamp(2.1rem,5vw,3.3rem); line-height: 1.14; margin-bottom: .9rem; letter-spacing: -.01em; }
+  .hero h1 em { font-style: italic; color: var(--accent); }
+  .hero-desc { font-size: 1.02rem; color: var(--muted); max-width: 620px; margin-bottom: 1.8rem; }
+  .hero-stats { display: flex; gap: 1.8rem; flex-wrap: wrap; border-top: 1px solid var(--border); padding-top: 1.3rem; }
+  .stat { display: flex; flex-direction: column; }
+  .stat-val { font-family: var(--font-serif); font-size: 1.75rem; color: var(--text); line-height: 1; }
+  .stat-lbl { font-size: .7rem; color: var(--muted); font-family: var(--font-mono); margin-top: .15rem; }
+
+  /* PROGRESS */
+  .progress-wrap { max-width: 900px; margin: 0 auto; padding: 0 1.5rem 1.8rem; }
+  .progress-label { display: flex; justify-content: space-between; font-family: var(--font-mono); font-size: .7rem; color: var(--muted); margin-bottom: .35rem; }
+  .progress-bar { height: 3px; background: var(--surface2); border-radius: 2px; overflow: hidden; }
+  .progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent), var(--accent3)); border-radius: 2px; transition: width .4s ease; }
+
+  /* SECTION CARDS */
+  .sections { max-width: 900px; margin: 0 auto; padding: 0 1.5rem 4rem; }
+  .section-card { border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 1.3rem; background: var(--surface); overflow: hidden; transition: border-color .2s; animation: fadeUp .38s ease both; }
+  .section-card:nth-child(2){animation-delay:.05s}.section-card:nth-child(3){animation-delay:.1s}
+  .section-card:nth-child(4){animation-delay:.15s}.section-card:nth-child(5){animation-delay:.2s}
+  .section-card:nth-child(6){animation-delay:.25s}
+  @keyframes fadeUp { from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)} }
+  .section-card.seen { border-color: var(--seen-border); background: var(--seen-bg); }
+  .section-card:hover { border-color: #363a52; }
+
+  .section-header { display: flex; align-items: center; gap: .9rem; padding: .9rem 1.1rem; cursor: pointer; user-select: none; }
+  .section-num { font-family: var(--font-mono); font-size: .68rem; color: var(--accent); background: rgba(91,138,245,.1); border: 1px solid rgba(91,138,245,.28); border-radius: 4px; padding: .13rem .38rem; min-width: 26px; text-align: center; flex-shrink: 0; }
+  .section-title-wrap { flex: 1; }
+  .section-title { font-weight: 500; font-size: .93rem; display: flex; align-items: center; gap: .45rem; }
+  .seen-badge { font-size: .63rem; font-family: var(--font-mono); color: var(--accent3); background: rgba(82,201,160,.08); border: 1px solid rgba(82,201,160,.28); padding: .08rem .3rem; border-radius: 20px; }
+  .toggle { font-size: .78rem; color: var(--muted); transition: transform .2s; flex-shrink: 0; }
+  .toggle.open { transform: rotate(90deg); }
+  .section-body { display: none; padding: 0 1.1rem 1.1rem; border-top: 1px solid var(--border); }
+  .section-body.open { display: block; }
+  .seen-btn { display: inline-flex; align-items: center; gap: .35rem; margin-top: .9rem; font-family: var(--font-mono); font-size: .7rem; padding: .27rem .7rem; border-radius: 4px; border: 1px solid var(--border); background: var(--surface2); color: var(--muted); cursor: pointer; transition: all .18s; }
+  .seen-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+  .section-card.seen .seen-btn { color: var(--accent3); border-color: var(--accent3); }
+
+  /* TABLE */
+  .table-wrap { overflow-x: auto; margin: .9rem 0; }
+  table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+  th { text-align: left; font-family: var(--font-mono); font-size: .7rem; color: var(--muted); border-bottom: 1px solid var(--border); padding: .45rem .75rem; background: var(--code-bg); text-transform: uppercase; letter-spacing: .06em; }
+  td { padding: .7rem .75rem; border-bottom: 1px solid var(--border); vertical-align: top; line-height: 1.58; }
+  tr:last-child td { border-bottom: none; }
+  td:first-child { font-weight: 500; min-width: 190px; }
+  code { font-family: var(--font-mono); background: var(--code-bg); border: 1px solid var(--border); padding: .04rem .28rem; border-radius: 3px; font-size: .81em; }
+
+  /* COURS */
+  .cours-body { padding-top: .9rem; }
+  .c-section { margin: 1.4rem 0; }
+  .c-section h3 { font-family: var(--font-mono); font-size: .76rem; color: var(--accent); text-transform: uppercase; letter-spacing: .09em; margin-bottom: .75rem; padding-bottom: .35rem; border-bottom: 1px solid var(--border); }
+  .c-section h4 { font-size: .93rem; font-weight: 500; margin: .9rem 0 .4rem; }
+  .c-section p { font-size: .88rem; margin-bottom: .45rem; }
+  .c-section ul { padding-left: 1.15rem; margin-bottom: .45rem; }
+  .c-section li { font-size: .88rem; margin-bottom: .22rem; }
+
+  .def { background: var(--code-bg); border: 1px solid var(--border); border-left: 3px solid var(--accent); border-radius: 0 var(--radius) var(--radius) 0; padding: .82rem .95rem; margin: .75rem 0; font-size: .86rem; }
+  .def.g { border-left-color: var(--accent3); }
+  .def.o { border-left-color: var(--accent4); }
+  .def.r { border-left-color: var(--accent2); }
+  .def.p { border-left-color: var(--accent5); }
+  .def strong { font-family: var(--font-mono); font-size: .79em; display: block; margin-bottom: .28rem; letter-spacing: .05em; text-transform: uppercase; color: var(--accent); }
+  .def.g strong{color:var(--accent3)}.def.o strong{color:var(--accent4)}.def.r strong{color:var(--accent2)}.def.p strong{color:var(--accent5)}
+
+  .box { border-radius: var(--radius); padding: .7rem .95rem; margin: .75rem 0; font-size: .83rem; }
+  .box.warn { background: rgba(240,184,74,.07); border: 1px solid rgba(240,184,74,.22); color: var(--accent4); }
+  .box.info { background: rgba(91,138,245,.07); border: 1px solid rgba(91,138,245,.2); color: #a0b8ff; }
+  .box.tip  { background: rgba(82,201,160,.07); border: 1px solid rgba(82,201,160,.2); color: var(--accent3); }
+
+  .math { font-family: var(--font-mono); background: var(--code-bg); border: 1px solid var(--border); padding: .75rem .95rem; border-radius: var(--radius); margin: .75rem 0; font-size: .85rem; overflow-x: auto; white-space: pre; }
+
+  /* VISUALISEURS */
+  .viz-box { background: var(--code-bg); border: 1px solid var(--border); border-radius: var(--radius); padding: .95rem; margin: .9rem 0; }
+  .viz-title { font-family: var(--font-mono); font-size: .75rem; text-transform: uppercase; letter-spacing: .09em; margin-bottom: .8rem; }
+  .viz-title.blue { color: var(--accent); }
+  .viz-title.green { color: var(--accent3); }
+  .viz-title.purple { color: var(--accent5); }
+  .viz-title.orange { color: var(--accent4); }
+
+  .ctrl { display: flex; gap: .45rem; flex-wrap: wrap; margin-bottom: .75rem; align-items: center; }
+  .ctrl label { font-family: var(--font-mono); font-size: .72rem; color: var(--muted); }
+  .ctrl input[type=text], .ctrl input[type=number] {
+    font-family: var(--font-mono); font-size: .86rem;
+    background: var(--surface2); border: 1px solid var(--border);
+    color: var(--text); padding: .32rem .65rem; border-radius: 4px;
+  }
+  .ctrl input[type=text] { width: 180px; }
+  .ctrl input[type=number] { width: 65px; }
+  .ctrl input:focus { outline: none; border-color: var(--accent); }
+  .btn { font-family: var(--font-mono); font-size: .72rem; padding: .32rem .75rem; border-radius: 4px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); cursor: pointer; transition: all .18s; }
+  .btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn-row { display: flex; gap: .35rem; flex-wrap: wrap; }
+  .sbtn { font-family: var(--font-mono); font-size: .68rem; padding: .17rem .5rem; border-radius: 4px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; transition: all .18s; }
+  .sbtn:hover { color: var(--text); border-color: var(--muted); }
+
+  canvas { display: block; background: var(--bg); border-radius: 8px; border: 1px solid var(--border); }
+  .result { font-family: var(--font-mono); font-size: .8rem; margin-top: .5rem; min-height: 1.4rem; }
+  .result.ok { color: var(--accent3); }
+  .result.ko { color: var(--accent2); }
+  .result.step { color: var(--accent4); }
+  .result.info { color: var(--accent); }
+
+  /* Thompson construction display */
+  .thompson-steps { margin-top: .6rem; }
+  .th-step { display: flex; align-items: flex-start; gap: .6rem; padding: .45rem .6rem; border-radius: 6px; background: var(--surface2); border: 1px solid var(--border); margin-bottom: .35rem; font-size: .82rem; }
+  .th-step.active { border-color: var(--accent); background: rgba(91,138,245,.08); }
+  .th-step-num { font-family: var(--font-mono); font-size: .68rem; color: var(--accent); min-width: 18px; margin-top: .1rem; }
+  .th-step-desc { flex: 1; }
+
+  /* Déterminisation table */
+  .det-table { overflow-x: auto; margin: .6rem 0; }
+  .det-table table { font-size: .78rem; }
+  .det-table td, .det-table th { padding: .3rem .55rem; }
+  .det-new { color: var(--accent4); }
+  .det-init { color: var(--accent); font-weight: 600; }
+  .det-accept { color: var(--accent3); font-weight: 600; }
+
+  /* CODE */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); margin: .75rem 0 0; }
+  .tab { font-family: var(--font-mono); font-size: .7rem; padding: .32rem .85rem; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: all .18s; }
+  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .pre-header { background: var(--surface2); border: 1px solid var(--border); border-bottom: none; border-radius: var(--radius) var(--radius) 0 0; padding: .38rem .95rem; display: flex; align-items: center; justify-content: space-between; }
+  .pre-lang { font-family: var(--font-mono); font-size: .66rem; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
+  .copy-btn { font-family: var(--font-mono); font-size: .66rem; background: transparent; border: 1px solid var(--border); color: var(--muted); padding: .13rem .45rem; border-radius: 3px; cursor: pointer; transition: all .18s; }
+  .copy-btn:hover { color: var(--text); border-color: var(--muted); }
+  pre { background: var(--code-bg); border: 1px solid var(--border); border-radius: 0 0 var(--radius) var(--radius); padding: .95rem; overflow-x: auto; font-family: var(--font-mono); font-size: .8rem; line-height: 1.65; color: #c4cce6; }
+  .out { background: var(--surface2); border: 1px solid var(--border); border-top: none; border-radius: 0 0 var(--radius) var(--radius); padding: .45rem .95rem; font-family: var(--font-mono); font-size: .76rem; color: var(--accent3); }
+  .out-lbl { color: var(--muted); font-size: .68rem; margin-bottom: .15rem; }
+  .kw{color:#5b8af5}.ty{color:#52c9a0}.cm{color:#3e445e;font-style:italic}.st{color:#f0b84a}.fn{color:#e8655a}.nm{color:#7dd3d3}
+
+  /* QCM */
+  .qcm-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .45rem; margin-bottom: .9rem; }
+  .qcm-score { font-family: var(--font-mono); font-size: 1.05rem; color: var(--accent); }
+  .qcm-timer { font-family: var(--font-mono); font-size: .82rem; color: var(--muted); }
+  .qcm-btns { display: flex; gap: .35rem; flex-wrap: wrap; }
+  .q-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: .9rem; margin-bottom: .7rem; }
+  .q-text { font-size: .9rem; margin-bottom: .7rem; line-height: 1.6; }
+  .options { display: flex; flex-direction: column; gap: .35rem; }
+  .opt { text-align: left; background: var(--code-bg); border: 1px solid var(--border); border-radius: 5px; padding: .45rem .75rem; cursor: pointer; font-size: .84rem; font-family: var(--font-sans); color: var(--text); transition: all .14s; }
+  .opt:hover { border-color: var(--accent); background: rgba(91,138,245,.07); }
+  .opt.ok { border-color: var(--accent3); background: rgba(82,201,160,.09); color: var(--accent3); }
+  .opt.bad { border-color: var(--accent2); background: rgba(232,101,90,.09); color: var(--accent2); }
+  .opt:disabled { cursor: default; }
+  .expl { margin-top: .5rem; font-size: .8rem; padding: .45rem .75rem; background: rgba(91,138,245,.06); border-left: 3px solid var(--accent); border-radius: 0 5px 5px 0; color: #a8b8ff; display: none; }
+  .expl.show { display: block; }
+
+  /* CONTACT */
+  .contact-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(190px,1fr)); gap: .9rem; margin-top: .75rem; }
+  .contact-card { background: var(--surface2); border: 1px solid var(--border); border-radius: var(--radius); padding: .9rem; text-align: center; text-decoration: none; color: var(--text); transition: border-color .18s; display: flex; flex-direction: column; align-items: center; gap: .4rem; }
+  .contact-card:hover { border-color: var(--accent); }
+  .cc-icon { font-size: 1.4rem; }
+  .cc-label { font-weight: 500; font-size: .87rem; }
+  .cc-sub { font-size: .75rem; color: var(--muted); }
+
+  @media (max-width:600px) { .hero,.sections,.progress-wrap { padding-left: 1rem; padding-right: 1rem; } nav { padding: .45rem .8rem; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="brand"><span>MP2I/MPI</span> · Informatique</div>
+  <span class="sep">›</span>
+  <a href="#s01">Programme</a>
+  <a href="#s02">Cours</a>
+  <a href="#s03">Visualiseurs</a>
+  <a href="#s04">Code</a>
+  <a href="#s05">QCM</a>
+  <a href="#s06">Contact</a>
+</nav>
+
+<div class="hero">
+  <div class="hero-meta">
+    <span class="badge b-s2">S2 — Deuxième année</span>
+    <span class="badge b-lang">OCaml &amp; C</span>
+    <span class="badge b-th">Théorie des langages</span>
+    <span class="badge b-lien">Suite de 8.1</span>
+  </div>
+  <h1>Automates <em>finis</em></h1>
+  <p class="hero-desc">
+    AFD, AFN, ε-transitions, déterminisation, construction de Thompson, minimisation par l'algorithme de Moore — les automates comme modèle de calcul et outil de reconnaissance.
+  </p>
+  <div class="hero-stats">
+    <div class="stat"><span class="stat-val">S2</span><span class="stat-lbl">Semestre</span></div>
+    <div class="stat"><span class="stat-val">6</span><span class="stat-lbl">Sections</span></div>
+    <div class="stat"><span class="stat-val">4</span><span class="stat-lbl">Visualiseurs</span></div>
+    <div class="stat"><span class="stat-val">10</span><span class="stat-lbl">QCM</span></div>
+  </div>
+</div>
+
+<div class="progress-wrap">
+  <div class="progress-label">
+    <span>Progression — Section 8.2</span>
+    <span id="prog-text">0 / 6 vus</span>
+  </div>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+</div>
+
+<div class="sections">
+
+<!-- ══════════════════════════════════════ S01 ══ -->
+<div class="section-card" id="s01" data-idx="0">
+  <div class="section-header" onclick="toggle(0)">
+    <div class="section-num">01</div>
+    <div class="section-title-wrap"><div class="section-title" id="st-0">Notions du programme officiel</div></div>
+    <div class="toggle" id="tog-0">▶</div>
+  </div>
+  <div class="section-body" id="b-0">
+    <p style="font-size:.83rem;color:var(--muted);margin:.75rem 0 .4rem">
+      Extrait exact du <a href="https://prepas.org/ups.php?document=73" style="color:var(--accent)">BO 2021</a> — section <strong>8.2 Automates finis</strong>.
+    </p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Notion</th><th>Commentaires officiels</th></tr></thead>
+        <tbody>
+          <tr>
+            <td>Automate fini déterministe (AFD). Fonction de transition. État initial, états acceptants. Reconnaissance d'un mot. Langage reconnu. <span style="font-family:var(--font-mono);font-size:.72rem;color:var(--accent4)">S2</span></td>
+            <td>Un AFD est un quintuplet (Q, Σ, δ, q₀, F). On représente un AFD par un graphe orienté étiqueté ou une table de transition. On définit la fonction de transition étendue δ* et on l'utilise pour définir la reconnaissance. On souligne le lien entre la représentation par graphe pondéré (§3.4) et la structure d'automate.</td>
+          </tr>
+          <tr>
+            <td>Automate fini non-déterministe (AFN). ε-transitions. ε-fermeture. <span style="font-family:var(--font-mono);font-size:.72rem;color:var(--accent4)">S2</span></td>
+            <td>On définit un AFN comme un quintuplet (Q, Σ, Δ, q₀, F) où Δ : Q × (Σ ∪ {ε}) → 𝒫(Q). On définit la ε-fermeture comme clôture par ε-transitions. On montre sur des exemples que le non-déterminisme facilite la construction d'automates reconnaissant des langages décrits par des expressions régulières.</td>
+          </tr>
+          <tr>
+            <td>Équivalence AFD / AFN. Construction des sous-ensembles (déterminisation). <span style="font-family:var(--font-mono);font-size:.72rem;color:var(--accent4)">S2</span></td>
+            <td>On montre que tout AFN admet un AFD équivalent par la construction des sous-ensembles. L'état de l'AFD résultant est un sous-ensemble d'états de l'AFN. On souligne l'explosion exponentielle potentielle. La <strong>minimisation</strong> d'un AFD est hors programme.</td>
+          </tr>
+          <tr>
+            <td>Construction de Thompson : expression régulière → AFN. <span style="font-family:var(--font-mono);font-size:.72rem;color:var(--accent4)">S2</span></td>
+            <td>On construit inductivement un AFN depuis une expression régulière (cas de base ∅, ε, a ; cas inductifs r+s, r·s, r*). Chaque AFN produit possède exactement un état initial et un état final, et les ε-transitions assurent la composition. La démonstration de correction est admissible.</td>
+          </tr>
+          <tr>
+            <td>Propriétés de clôture des langages réguliers : union, intersection, complémentation, concaténation, étoile. <span style="font-family:var(--font-mono);font-size:.72rem;color:var(--accent4)">S2</span></td>
+            <td>On construit explicitement les automates témoins pour chaque clôture. Pour l'intersection et la complémentation, on utilise la construction produit ou la complémentation de l'AFD. Ces propriétés sont utiles pour prouver la régularité de langages par combinaison.</td>
+          </tr>
+          <tr>
+            <td>Lien entre automates et graphes orientés. Représentation par matrice ou liste d'adjacence. <span style="font-family:var(--font-mono);font-size:.72rem;color:var(--accent4)">S2</span></td>
+            <td>Un automate est un graphe orienté étiqueté. Les parcours BFS/DFS s'appliquent à la simulation d'automates. La représentation en matrice convient aux alphabets petits ; les listes d'adjacence conviennent aux alphabets grands ou aux automates creux. Lien avec §3.4 et §4.5.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box warn">⚠️ <strong>Points clés BO :</strong> la construction de Thompson est exigible avec les 6 cas inductifs. La déterminisation par sous-ensembles est à maîtriser. La minimisation d'un AFD est <strong>hors programme</strong>. On insiste sur le lien automate ↔ graphe orienté pondéré (§3.4).</div>
+    <div class="box info">🔗 <strong>Liens :</strong> graphes orientés (§3.4), expressions régulières (§8.1), décidabilité (§8.4), lexeurs en compilation (hors programme mais culture).</div>
+    <button class="seen-btn" onclick="markSeen(0)">✓ Vu</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ S02 ══ -->
+<div class="section-card" id="s02" data-idx="1">
+  <div class="section-header" onclick="toggle(1)">
+    <div class="section-num">02</div>
+    <div class="section-title-wrap"><div class="section-title" id="st-1">Cours — AFD, AFN, Thompson, déterminisation</div></div>
+    <div class="toggle" id="tog-1">▶</div>
+  </div>
+  <div class="section-body" id="b-1">
+    <div class="cours-body">
+
+      <div class="c-section">
+        <h3>2.1 — Automate fini déterministe (AFD)</h3>
+        <div class="def">
+          <strong>Définition — AFD</strong>
+          Un <b>automate fini déterministe</b> est un 5-uplet <b>A = (Q, Σ, δ, q₀, F)</b> :<br>
+          • <b>Q</b> : ensemble fini d'<b>états</b><br>
+          • <b>Σ</b> : <b>alphabet</b> d'entrée (fini, non vide)<br>
+          • <b>δ : Q × Σ → Q</b> : <b>fonction de transition</b> (totale)<br>
+          • <b>q₀ ∈ Q</b> : <b>état initial</b> (unique)<br>
+          • <b>F ⊆ Q</b> : <b>états acceptants</b> (finaux)
+        </div>
+        <h4>Fonction de transition étendue δ*</h4>
+        <div class="def o">
+          <strong>Définition inductive de δ*</strong>
+          δ*(q, ε) = q<br>
+          δ*(q, wa) = δ(δ*(q, w), a) &nbsp; pour tout w ∈ Σ*, a ∈ Σ
+        </div>
+        <div class="def g">
+          <strong>Reconnaissance</strong>
+          A reconnaît w ∈ Σ* ⟺ δ*(q₀, w) ∈ F.<br>
+          Le <b>langage reconnu</b> est L(A) = { w ∈ Σ* | δ*(q₀, w) ∈ F }.
+        </div>
+        <h4>Représentations d'un AFD</h4>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Représentation</th><th>Description</th><th>Usage privilégié</th></tr></thead>
+          <tbody>
+            <tr><td>Graphe orienté étiqueté</td><td>Nœuds = états, arcs étiquetés par Σ. q₀ : flèche entrante. F : double cercle.</td><td>Lisibilité, dessin, raisonnement</td></tr>
+            <tr><td>Table de transition</td><td>Lignes = états, colonnes = lettres, cases = état successeur.</td><td>Implémentation, vérification</td></tr>
+            <tr><td>Matrice d'adjacence</td><td>Pour chaque lettre a : matrice M_a[q][q'] = 1 ssi δ(q,a)=q'.</td><td>Algorithmes matriciels, produit</td></tr>
+          </tbody>
+        </table></div>
+        <div class="box tip">💡 <strong>Exemple :</strong> AFD reconnaissant les mots sur {a,b} se terminant par <b>b</b> — 2 états : q₀ (dernière lettre ≠ b ou début), q₁ (dernière lettre = b, acceptant).</div>
+      </div>
+
+      <div class="c-section">
+        <h3>2.2 — Automate fini non-déterministe (AFN)</h3>
+        <div class="def p">
+          <strong>Définition — AFN avec ε-transitions</strong>
+          Un <b>AFN</b> est un 5-uplet <b>A = (Q, Σ, Δ, q₀, F)</b> où :<br>
+          <b>Δ : Q × (Σ ∪ {ε}) → 𝒫(Q)</b> est la <b>relation de transition</b>.<br>
+          Un AFN peut avoir 0, 1 ou plusieurs transitions depuis un état sur un même symbole.
+        </div>
+        <div class="def">
+          <strong>ε-fermeture</strong>
+          ε-cl(q) = { q' ∈ Q | q →<sub>ε*</sub> q' } = ensemble des états atteignables depuis q par 0 ou plusieurs ε-transitions.<br>
+          Pour un ensemble S ⊆ Q : ε-cl(S) = ∪<sub>q∈S</sub> ε-cl(q).<br>
+          <em>Calcul :</em> BFS/DFS sur les ε-transitions depuis S.
+        </div>
+        <div class="def o">
+          <strong>Reconnaissance par un AFN</strong>
+          A reconnaît w = a₁a₂…aₙ si et seulement si :<br>
+          ε-cl(Δ*(ε-cl({q₀}), w)) ∩ F ≠ ∅<br>
+          où Δ*(S, aw) = ε-cl(∪<sub>q∈S</sub> Δ(q, a)).
+        </div>
+        <div class="box warn">⚠️ Un AFN avec ε-transitions n'est <strong>pas plus expressif</strong> qu'un AFD. Tout AFN est équivalent à un AFD (par déterminisation). Les ε-transitions facilitent la <em>construction</em> d'automates.</div>
+      </div>
+
+      <div class="c-section">
+        <h3>2.3 — Construction de Thompson (ExpReg → AFN)</h3>
+        <p>On construit inductivement un AFN N(r) depuis une expression régulière r. Propriété clé : chaque N(r) a <b>exactement un état initial</b> et <b>un état final</b>, et l'état final n'a pas de transition sortante.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Expression r</th><th>Construction de N(r)</th><th>Nombre d'états</th></tr></thead>
+          <tbody>
+            <tr><td><code>∅</code></td><td>État initial i, état final f. Aucune transition. Aucun chemin i→f.</td><td>2</td></tr>
+            <tr><td><code>ε</code></td><td>État initial i = état final f. Une ε-transition i →<sub>ε</sub> f.</td><td>2</td></tr>
+            <tr><td><code>a</code> (a ∈ Σ)</td><td>i →<sub>a</sub> f. Une transition étiquetée a.</td><td>2</td></tr>
+            <tr><td><code>r + s</code></td><td>Nouvel i' avec ε vers i(r) et i(s). Nouvel f' avec ε depuis f(r) et f(s).</td><td>|N(r)|+|N(s)|+2</td></tr>
+            <tr><td><code>r · s</code></td><td>f(r) fusionné avec i(s) (ou ε-transition entre eux).</td><td>|N(r)|+|N(s)|</td></tr>
+            <tr><td><code>r*</code></td><td>Nouvel i' acceptant, ε vers i(r). ε de f(r) vers f' et vers i(r) (boucle). ε de i' vers f'.</td><td>|N(r)|+2</td></tr>
+          </tbody>
+        </table></div>
+        <div class="box tip">💡 La construction de Thompson produit un AFN de taille O(|r|) où |r| est la taille (nombre de symboles) de l'expression régulière.</div>
+      </div>
+
+      <div class="c-section">
+        <h3>2.4 — Déterminisation : construction des sous-ensembles</h3>
+        <div class="def g">
+          <strong>Théorème (Rabin-Scott)</strong>
+          Pour tout AFN A = (Q, Σ, Δ, q₀, F), il existe un AFD A' = (Q', Σ, δ', q₀', F') tel que L(A) = L(A').<br>
+          <b>Construction :</b> Q' ⊆ 𝒫(Q), les états de A' sont des sous-ensembles d'états de A.
+        </div>
+        <div class="math">Construction des sous-ensembles :
+  q₀' = ε-cl({q₀})
+  F'  = { S ∈ Q' | S ∩ F ≠ ∅ }
+  δ'(S, a) = ε-cl( ∪_{q ∈ S} Δ(q, a) )  pour tout S ∈ Q', a ∈ Σ
+
+Algorithme :
+  1. Initialiser : file ← {q₀'}, Q' ← {q₀'}
+  2. Pour chaque S non traité dans Q' :
+     Pour chaque a ∈ Σ :
+       T ← δ'(S, a)
+       Si T ∉ Q' : ajouter T à Q' et à la file
+       Enregistrer la transition S →_a T
+  3. F' ← { S ∈ Q' | S ∩ F ≠ ∅ }</div>
+        <div class="box warn">⚠️ <strong>Explosion exponentielle :</strong> un AFN à n états peut nécessiter un AFD à 2ⁿ états. En pratique, seule une fraction des 2ⁿ sous-ensembles est souvent atteignable. La <strong>minimisation</strong> est hors programme.</div>
+      </div>
+
+      <div class="c-section">
+        <h3>2.5 — Propriétés de clôture</h3>
+        <p>La classe des langages réguliers est close par les opérations suivantes :</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Opération</th><th>Construction</th><th>Complexité</th></tr></thead>
+          <tbody>
+            <tr><td>Union L₁ ∪ L₂</td><td>Thompson (r+s) ou produit d'AFD</td><td>|A₁|·|A₂| états</td></tr>
+            <tr><td>Concaténation L₁·L₂</td><td>Thompson (r·s)</td><td>|A₁|+|A₂| états</td></tr>
+            <tr><td>Étoile L*</td><td>Thompson (r*)</td><td>|A|+2 états</td></tr>
+            <tr><td>Complémentation L̄</td><td>Compléter l'AFD + inverser F et Q\F</td><td>|A| états (après complétion)</td></tr>
+            <tr><td>Intersection L₁ ∩ L₂</td><td>Produit d'AFD : Q₁×Q₂, F₁×F₂</td><td>|Q₁|·|Q₂| états</td></tr>
+            <tr><td>Miroir L<sup>R</sup></td><td>Inverser toutes les transitions + inverser q₀ et F</td><td>|A| états</td></tr>
+          </tbody>
+        </table></div>
+        <div class="box info">🔗 Ces propriétés servent à <b>prouver la régularité</b> de langages construits par combinaison, et à montrer des <b>équivalences</b> entre langages (e.g. L₁ ⊆ L₂ ⟺ L₁ ∩ L̄₂ = ∅).</div>
+      </div>
+
+      <div class="c-section">
+        <h3>2.6 — Automate et graphe orienté</h3>
+        <p>Un AFD est un <b>graphe orienté étiqueté</b> (ou pondéré) G = (Q, A) où chaque arc (q, a, q') représente une transition δ(q, a) = q'.</p>
+        <div class="table-wrap"><table>
+          <thead><tr><th>Propriété graphe</th><th>Interprétation automate</th></tr></thead>
+          <tbody>
+            <tr><td>Chemin de q₀ à q ∈ F</td><td>Mot reconnu (étiquettes du chemin)</td></tr>
+            <tr><td>Cycle accessible depuis q₀</td><td>Langage infini (contient des répétitions)</td></tr>
+            <tr><td>Accessibilité (BFS/DFS)</td><td>États accessibles = états pouvant être visités</td></tr>
+            <tr><td>État puits (sans successeur acceptant)</td><td>État mort : tout mot passant par lui est rejeté</td></tr>
+            <tr><td>Graphe fortement connexe</td><td>Automate minimal sur un langage "dense"</td></tr>
+          </tbody>
+        </table></div>
+        <div class="box tip">💡 Pour implémenter un AFD en C, utiliser une <b>table de transition</b> (tableau 2D) si |Σ| est petit (e.g. ASCII). Pour |Σ| grand, une <b>liste/map</b> (listes d'adjacence étiquetées) est plus économique.</div>
+      </div>
+    </div>
+    <button class="seen-btn" onclick="markSeen(1)">✓ Vu</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ S03 ══ -->
+<div class="section-card" id="s03" data-idx="2">
+  <div class="section-header" onclick="toggle(2)">
+    <div class="section-num">03</div>
+    <div class="section-title-wrap"><div class="section-title" id="st-2">Visualiseurs interactifs</div></div>
+    <div class="toggle" id="tog-2">▶</div>
+  </div>
+  <div class="section-body" id="b-2">
+
+    <!-- VIZ 1 : AFD simulateur -->
+    <div class="viz-box">
+      <div class="viz-title blue">🤖 Simulateur AFD — Reconnaissance pas à pas</div>
+      <div class="ctrl">
+        <label>Exemple :</label>
+        <div class="btn-row">
+          <button class="sbtn" onclick="loadAFD('endb')">Finit par b</button>
+          <button class="sbtn" onclick="loadAFD('ab')">Contient ab</button>
+          <button class="sbtn" onclick="loadAFD('even')">Longueur paire</button>
+          <button class="sbtn" onclick="loadAFD('div3')">Binaire div. par 3</button>
+        </div>
+      </div>
+      <div class="ctrl">
+        <label>Mot :</label>
+        <input type="text" id="afd-word" value="aabb" oninput="resetSim()"/>
+        <button class="btn" onclick="runSim()">▶ Animer</button>
+        <button class="btn" onclick="stepSim()">→ Pas</button>
+        <button class="btn" onclick="resetSim()">↺ Reset</button>
+      </div>
+      <canvas id="c-afd" width="700" height="230"></canvas>
+      <div id="r-afd" class="result"></div>
+    </div>
+
+    <!-- VIZ 2 : Thompson construction -->
+    <div class="viz-box">
+      <div class="viz-title green">🔨 Construction de Thompson — ExpReg → AFN</div>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:.6rem">Observez la construction inductive des pièces élémentaires de Thompson.</p>
+      <div class="ctrl">
+        <label>Pièce :</label>
+        <div class="btn-row">
+          <button class="sbtn" onclick="showThompson('empty')">∅</button>
+          <button class="sbtn" onclick="showThompson('eps')">ε</button>
+          <button class="sbtn" onclick="showThompson('char')">a</button>
+          <button class="sbtn" onclick="showThompson('union')">r+s</button>
+          <button class="sbtn" onclick="showThompson('concat')">r·s</button>
+          <button class="sbtn" onclick="showThompson('star')">r*</button>
+        </div>
+      </div>
+      <canvas id="c-thompson" width="700" height="200"></canvas>
+      <div id="r-thompson" class="result info" style="margin-top:.5rem"></div>
+    </div>
+
+    <!-- VIZ 3 : Déterminisation -->
+    <div class="viz-box">
+      <div class="viz-title purple">⚙️ Déterminisation — Construction des sous-ensembles</div>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:.6rem">Visualisez la construction pas-à-pas de l'AFD depuis un AFN simple.</p>
+      <div class="ctrl">
+        <div class="btn-row">
+          <button class="sbtn" onclick="loadDet('ab')">AFN pour "ab"</button>
+          <button class="sbtn" onclick="loadDet('endb')">AFN finit par b</button>
+          <button class="sbtn" onclick="loadDet('a_or_b')">AFN a ou b</button>
+        </div>
+        <button class="btn" onclick="runDet()">▶ Déterminiser</button>
+        <button class="btn" onclick="resetDet()">↺ Reset</button>
+      </div>
+      <div id="det-display" style="font-family:var(--font-mono);font-size:.78rem;min-height:60px"></div>
+    </div>
+
+    <!-- VIZ 4 : Produit d'automates -->
+    <div class="viz-box">
+      <div class="viz-title orange">✖️ Produit d'AFD — Intersection de langages</div>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:.6rem">
+        Testez si un mot appartient à <b>L₁ ∩ L₂</b> en simulant simultanément deux AFD.
+      </p>
+      <div class="ctrl">
+        <label>A₁ :</label>
+        <div class="btn-row">
+          <button class="sbtn" onclick="setProd(0,'endb')">Finit par b</button>
+          <button class="sbtn" onclick="setProd(0,'even')">Long. paire</button>
+        </div>
+        <label style="margin-left:.4rem">A₂ :</label>
+        <div class="btn-row">
+          <button class="sbtn" onclick="setProd(1,'ab')">Contient ab</button>
+          <button class="sbtn" onclick="setProd(1,'endb')">Finit par b</button>
+        </div>
+      </div>
+      <div class="ctrl">
+        <label>Mot :</label>
+        <input type="text" id="prod-word" value="aabb"/>
+        <button class="btn" onclick="runProd()">▶ Tester</button>
+      </div>
+      <div id="r-prod" class="result"></div>
+      <div id="prod-details" style="font-family:var(--font-mono);font-size:.78rem;margin-top:.4rem;color:var(--muted)"></div>
+    </div>
+
+    <button class="seen-btn" onclick="markSeen(2)">✓ Vu</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ S04 ══ -->
+<div class="section-card" id="s04" data-idx="3">
+  <div class="section-header" onclick="toggle(3)">
+    <div class="section-num">04</div>
+    <div class="section-title-wrap"><div class="section-title" id="st-3">Exemples de code en OCaml et C</div></div>
+    <div class="toggle" id="tog-3">▶</div>
+  </div>
+  <div class="section-body" id="b-3">
+    <p style="font-size:.82rem;color:var(--muted);margin:.75rem 0">Les blocs ci-dessous illustrent les constructions du programme officiel.</p>
+
+    <!-- Code 1: AFD générique -->
+    <p style="margin-top:.9rem;font-size:.88rem;font-weight:500">① AFD générique — table de transition et simulation</p>
+    <div class="tabs" id="tabs1">
+      <div class="tab active" onclick="switchTab(event,'p1a','tabs1')">OCaml</div>
+      <div class="tab" onclick="switchTab(event,'p1b','tabs1')">C99</div>
+    </div>
+    <div class="panel active" id="p1a">
+      <div class="pre-header"><span class="pre-lang">OCaml — AFD par table</span><button class="copy-btn" onclick="copyCode(this)">↓ .ml</button></div>
+      <pre><span class="cm">(* ── Type AFD générique ──
+   Table de transition représentée par un tableau 2D.
+   Σ = {0..nb_lettres-1}, Q = {0..nb_etats-1}            *)</span>
+<span class="kw">type</span> <span class="ty">afd</span> = {
+  nb_etats   : <span class="ty">int</span>;
+  nb_lettres : <span class="ty">int</span>;
+  delta      : <span class="ty">int array array</span>;  <span class="cm">(* delta.(q).(a) = q' *)</span>
+  q0         : <span class="ty">int</span>;
+  finaux     : <span class="ty">bool array</span>;
+}
+
+<span class="cm">(* ── Fonction de transition étendue δ* ──
+   Précondition : mot sur {0..afd.nb_lettres-1}
+   Postcondition : état atteint depuis q0 après lecture de w
+   Complexité : O(|w|)                                    *)</span>
+<span class="kw">let</span> <span class="fn">delta_etoile</span> afd w =
+  <span class="ty">Array</span>.fold_left (<span class="kw">fun</span> q a ->
+    <span class="kw">if</span> a < <span class="nm">0</span> || a >= afd.nb_lettres <span class="kw">then</span> failwith <span class="st">"symbole hors alphabet"</span>;
+    afd.delta.(q).(a)
+  ) afd.q0 w
+
+<span class="kw">let</span> <span class="fn">reconnait</span> afd w = afd.finaux.(<span class="fn">delta_etoile</span> afd w)
+
+<span class="cm">(* ── Affichage de la table de transition ── *)</span>
+<span class="kw">let</span> <span class="fn">afficher_table</span> afd noms_etats noms_lettres =
+  Printf.printf <span class="st">"    "</span>;
+  <span class="ty">Array</span>.iter (Printf.printf <span class="st">"%-4s"</span>) noms_lettres;
+  print_newline ();
+  <span class="kw">for</span> q = <span class="nm">0</span> <span class="kw">to</span> afd.nb_etats - <span class="nm">1</span> <span class="kw">do</span>
+    <span class="kw">let</span> pref = <span class="kw">if</span> q = afd.q0 <span class="kw">then</span> <span class="st">"→"</span> <span class="kw">else</span> <span class="st">" "</span> <span class="kw">in</span>
+    <span class="kw">let</span> suff = <span class="kw">if</span> afd.finaux.(q) <span class="kw">then</span> <span class="st">"*"</span> <span class="kw">else</span> <span class="st">" "</span> <span class="kw">in</span>
+    Printf.printf <span class="st">"%s%-3s%s"</span> pref noms_etats.(q) suff;
+    <span class="ty">Array</span>.iter (fun q' -> Printf.printf <span class="st">"%-4s"</span> noms_etats.(q')) afd.delta.(q);
+    print_newline ()
+  <span class="kw">done</span>
+
+<span class="cm">(* ── Construction : AFD reconnaissant les mots sur {a,b} finissant par b ──
+   Q = {q0, q1}
+   δ(q0, a)=q0, δ(q0, b)=q1, δ(q1, a)=q0, δ(q1, b)=q1
+   Langage : (a+b)*b                                     *)</span>
+<span class="kw">let</span> afd_fin_b = {
+  nb_etats   = <span class="nm">2</span>;
+  nb_lettres = <span class="nm">2</span>;
+  delta      = [| [|<span class="nm">0</span>;<span class="nm">1</span>|]; [|<span class="nm">0</span>;<span class="nm">1</span>|] |];   <span class="cm">(* a=0, b=1 *)</span>
+  q0         = <span class="nm">0</span>;
+  finaux     = [| <span class="kw">false</span>; <span class="kw">true</span> |];
+}
+
+<span class="kw">let</span> () =
+  <span class="kw">let</span> tests = [| <span class="st">"abb"</span>; <span class="st">"abba"</span>; <span class="st">"b"</span>; <span class="st">""</span>; <span class="st">"aab"</span>; <span class="st">"aaba"</span> |] <span class="kw">in</span>
+  Printf.printf <span class="st">"AFD : (a+b)*b\n"</span>;
+  afficher_table afd_fin_b
+    [| <span class="st">"q0"</span>; <span class="st">"q1"</span> |] [| <span class="st">"a"</span>; <span class="st">"b"</span> |];
+  print_newline ();
+  <span class="ty">Array</span>.iter (<span class="kw">fun</span> w ->
+    <span class="kw">let</span> arr = <span class="ty">Array</span>.init (<span class="ty">String</span>.length w) (<span class="kw">fun</span> i ->
+      <span class="kw">if</span> w.[i] = 'a' <span class="kw">then</span> <span class="nm">0</span> <span class="kw">else</span> <span class="nm">1</span>) <span class="kw">in</span>
+    Printf.printf <span class="st">"\"%-6s\" : %s\n"</span> w
+      (<span class="kw">if</span> <span class="fn">reconnait</span> afd_fin_b arr <span class="kw">then</span> <span class="st">"ACCEPTÉ ✓"</span> <span class="kw">else</span> <span class="st">"REJETÉ  ✗"</span>)
+  ) tests</pre>
+      <div class="out"><div class="out-lbl">sortie simulée</div>
+AFD : (a+b)*b<br>
+&nbsp;&nbsp;&nbsp;&nbsp;a   b<br>
+→q0 &nbsp;q0  q1<br>
+&nbsp;q1*&nbsp;q0  q1<br><br>
+"abb"   : ACCEPTÉ ✓<br>
+"abba"  : REJETÉ  ✗<br>
+"b"     : ACCEPTÉ ✓<br>
+""      : REJETÉ  ✗<br>
+"aab"   : ACCEPTÉ ✓<br>
+"aaba"  : REJETÉ  ✗
+      </div>
+    </div>
+    <div class="panel" id="p1b">
+      <div class="pre-header"><span class="pre-lang">C99 — AFD par table statique (BO)</span><button class="copy-btn" onclick="copyCode(this)">↓ .c</button></div>
+      <pre><span class="cm">/* ── AFD en C — représentation BO (tableau statique) ──
+   Σ encodé comme indices 0..SIGMA-1.
+   État puits implicite : table[q][a] = -1 → rejet.        */</span>
+<span class="kw">#include</span> &lt;stdio.h&gt;
+<span class="kw">#include</span> &lt;string.h&gt;
+<span class="kw">#include</span> &lt;stdbool.h&gt;
+<span class="kw">#include</span> &lt;assert.h&gt;
+
+<span class="kw">#define</span> <span class="nm">MAX_Q</span>    <span class="nm">16</span>
+<span class="kw">#define</span> <span class="nm">MAX_SIG</span>  <span class="nm">8</span>
+
+<span class="kw">typedef struct</span> {
+    <span class="ty">int</span>  nb_etats, nb_lettres;
+    <span class="ty">int</span>  table[<span class="nm">MAX_Q</span>][<span class="nm">MAX_SIG</span>]; <span class="cm">/* -1 = pas de transition */</span>
+    <span class="ty">int</span>  q0;
+    <span class="ty">bool</span> finaux[<span class="nm">MAX_Q</span>];
+    <span class="ty">char</span> alphabet[<span class="nm">MAX_SIG</span>];     <span class="cm">/* alphabet[i] = lettre i  */</span>
+} <span class="ty">AFD</span>;
+
+<span class="cm">/* ── Indice de la lettre dans l'alphabet ── */</span>
+<span class="ty">int</span> <span class="fn">lettre_idx</span>(<span class="kw">const</span> <span class="ty">AFD</span> *a, <span class="ty">char</span> c) {
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; a->nb_lettres; i++)
+        <span class="kw">if</span> (a->alphabet[i] == c) <span class="kw">return</span> i;
+    <span class="kw">return</span> -<span class="nm">1</span>; <span class="cm">/* hors alphabet */</span>
+}
+
+<span class="cm">/* ── δ* : état atteint depuis q0 après lecture de w ──
+   Précondition : w ne contient que des lettres de Σ
+   Retourne -1 si hors alphabet ou état puits           */</span>
+<span class="ty">int</span> <span class="fn">delta_star</span>(<span class="kw">const</span> <span class="ty">AFD</span> *a, <span class="kw">const</span> <span class="ty">char</span> *w) {
+    <span class="ty">int</span> q = a->q0;
+    <span class="kw">for</span> (; *w && q >= <span class="nm">0</span>; w++) {
+        <span class="ty">int</span> li = <span class="fn">lettre_idx</span>(a, *w);
+        q = (li &lt; <span class="nm">0</span>) ? -<span class="nm">1</span> : a->table[q][li];
+    }
+    <span class="kw">return</span> q;
+}
+
+<span class="ty">bool</span> <span class="fn">reconnait</span>(<span class="kw">const</span> <span class="ty">AFD</span> *a, <span class="kw">const</span> <span class="ty">char</span> *w) {
+    <span class="ty">int</span> q = <span class="fn">delta_star</span>(a, w);
+    <span class="kw">return</span> q >= <span class="nm">0</span> && a->finaux[q];
+}
+
+<span class="cm">/* ── Affichage table de transition ── */</span>
+<span class="kw">void</span> <span class="fn">afficher_table</span>(<span class="kw">const</span> <span class="ty">AFD</span> *a, <span class="kw">const char</span> *noms[]) {
+    printf(<span class="st">"    "</span>);
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; a->nb_lettres; i++) printf(<span class="st">"%-4c"</span>, a->alphabet[i]);
+    printf(<span class="st">"\n"</span>);
+    <span class="kw">for</span> (<span class="ty">int</span> q = <span class="nm">0</span>; q &lt; a->nb_etats; q++) {
+        printf(<span class="st">"%c%-3s%c"</span>,
+            q == a->q0 ? <span class="st">'→'</span> : <span class="st">' '</span>,
+            noms[q],
+            a->finaux[q] ? <span class="st">'*'</span> : <span class="st">' '</span>);
+        <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; a->nb_lettres; i++) {
+            <span class="kw">if</span> (a->table[q][i] &lt; <span class="nm">0</span>) printf(<span class="st">"%-4s"</span>, <span class="st">"⊥"</span>);
+            <span class="kw">else</span> printf(<span class="st">"%-4s"</span>, noms[a->table[q][i]]);
+        }
+        printf(<span class="st">"\n"</span>);
+    }
+}
+
+<span class="ty">int</span> <span class="fn">main</span>(<span class="ty">void</span>) {
+    <span class="cm">/* AFD reconnaissant les mots sur {a,b} contenant "ab" */</span>
+    <span class="ty">AFD</span> a = {
+        .nb_etats   = <span class="nm">3</span>,
+        .nb_lettres = <span class="nm">2</span>,
+        .alphabet   = {<span class="st">'a'</span>, <span class="st">'b'</span>},
+        .table = {
+            {<span class="nm">1</span>, <span class="nm">0</span>},   <span class="cm">/* q0: a→q1, b→q0 */</span>
+            {<span class="nm">1</span>, <span class="nm">2</span>},   <span class="cm">/* q1: a→q1, b→q2 */</span>
+            {<span class="nm">2</span>, <span class="nm">2</span>}    <span class="cm">/* q2: a→q2, b→q2 (acceptant, puits) */</span>
+        },
+        .q0 = <span class="nm">0</span>,
+        .finaux = {<span class="kw">false</span>, <span class="kw">false</span>, <span class="kw">true</span>}
+    };
+    <span class="kw">const char</span> *noms[] = {<span class="st">"q0"</span>, <span class="st">"q1"</span>, <span class="st">"q2"</span>};
+    printf(<span class="st">"AFD contenant \"ab\" :\n"</span>);
+    <span class="fn">afficher_table</span>(&a, noms);
+    printf(<span class="st">"\n"</span>);
+    <span class="kw">const char</span> *tests[] = {<span class="st">"aab"</span>, <span class="st">"ba"</span>, <span class="st">"ab"</span>, <span class="st">"bab"</span>, <span class="st">""</span>, <span class="st">"aaab"</span>};
+    <span class="kw">for</span> (<span class="ty">int</span> i = <span class="nm">0</span>; i &lt; <span class="nm">6</span>; i++)
+        printf(<span class="st">"\"%-6s\" : %s\n"</span>, tests[i],
+               <span class="fn">reconnait</span>(&a, tests[i]) ? <span class="st">"ACCEPTÉ ✓"</span> : <span class="st">"REJETÉ  ✗"</span>);
+    <span class="kw">return</span> <span class="nm">0</span>;
+}</pre>
+      <div class="out"><div class="out-lbl">sortie simulée</div>
+AFD contenant "ab" :<br>
+&nbsp;&nbsp;&nbsp;&nbsp;a   b<br>
+→q0  q1  q0<br>
+&nbsp;q1  q1  q2<br>
+&nbsp;q2* q2  q2<br><br>
+"aab"   : ACCEPTÉ ✓<br>
+"ba"    : REJETÉ  ✗<br>
+"ab"    : ACCEPTÉ ✓<br>
+"bab"   : ACCEPTÉ ✓<br>
+""      : REJETÉ  ✗<br>
+"aaab"  : REJETÉ  ✗
+      </div>
+    </div>
+
+    <!-- Code 2: AFN + εfermeture -->
+    <p style="margin-top:1.4rem;font-size:.88rem;font-weight:500">② AFN avec ε-transitions et ε-fermeture en OCaml</p>
+    <div class="pre-header" style="border-radius:var(--radius) var(--radius) 0 0">
+      <span class="pre-lang">OCaml — AFN + ε-fermeture + simulation</span>
+      <button class="copy-btn" onclick="copyCode(this)">↓ .ml</button>
+    </div>
+    <pre><span class="cm">(* ── AFN avec ε-transitions ──
+   Représentation :
+   - delta.(q).(a)  : liste d'états pour la lettre a (0..nb_lettres-1)
+   - eps.(q)        : liste d'états par ε-transition
+   On distingue un indice spécial EPS pour les ε-transitions.         *)</span>
+<span class="kw">module</span> <span class="ty">ISet</span> = <span class="ty">Set</span>.Make(<span class="ty">Int</span>)
+
+<span class="kw">type</span> <span class="ty">afn</span> = {
+  nb_etats   : <span class="ty">int</span>;
+  nb_lettres : <span class="ty">int</span>;
+  delta      : <span class="ty">int list array array</span>; <span class="cm">(* delta.(q).(a) *)</span>
+  eps        : <span class="ty">int list array</span>;       <span class="cm">(* ε-transitions *)</span>
+  q0         : <span class="ty">int</span>;
+  finaux     : <span class="ty">ISet.t</span>;
+}
+
+<span class="cm">(* ── ε-fermeture ──
+   Calcul par BFS (ensemble des états atteignables par ε*)
+   Précondition : états ∈ {0..nb_etats-1}
+   Complexité : O(nb_etats + nb_ε_transitions)                        *)</span>
+<span class="kw">let</span> <span class="fn">eps_cloture</span> afn init =
+  <span class="kw">let</span> visited = <span class="kw">ref</span> <span class="ty">ISet</span>.empty <span class="kw">in</span>
+  <span class="kw">let</span> queue   = <span class="kw">ref</span> (<span class="ty">ISet</span>.elements init) <span class="kw">in</span>
+  <span class="kw">while</span> !queue <> [] <span class="kw">do</span>
+    <span class="kw">let</span> q = <span class="ty">List</span>.hd !queue <span class="kw">in</span>
+    queue := <span class="ty">List</span>.tl !queue;
+    <span class="kw">if not</span> (<span class="ty">ISet</span>.mem q !visited) <span class="kw">then begin</span>
+      visited := <span class="ty">ISet</span>.add q !visited;
+      queue   := afn.eps.(q) @ !queue    <span class="cm">(* BFS sur ε *)</span>
+    <span class="kw">end</span>
+  <span class="kw">done</span>;
+  !visited
+
+<span class="cm">(* ── Transition sur un symbole depuis un ensemble d'états ──
+   Δ'(S, a) = ε-cl( ∪_{q∈S} Δ(q, a) )                               *)</span>
+<span class="kw">let</span> <span class="fn">step</span> afn s a =
+  <span class="kw">let</span> succ = <span class="ty">ISet</span>.fold (<span class="kw">fun</span> q acc ->
+    <span class="ty">List</span>.fold_left (<span class="kw">fun</span> acc' q' -> <span class="ty">ISet</span>.add q' acc')
+      acc afn.delta.(q).(a)
+  ) s <span class="ty">ISet</span>.empty <span class="kw">in</span>
+  <span class="fn">eps_cloture</span> afn succ
+
+<span class="cm">(* ── Simulation de l'AFN sur un mot ──
+   Complexité : O(|w| × nb_etats²)                                    *)</span>
+<span class="kw">let</span> <span class="fn">reconnait_afn</span> afn w =
+  <span class="kw">let</span> s0 = <span class="fn">eps_cloture</span> afn (<span class="ty">ISet</span>.singleton afn.q0) <span class="kw">in</span>
+  <span class="kw">let</span> final_s = <span class="ty">Array</span>.fold_left (<span class="fn">step</span> afn) s0 w <span class="kw">in</span>
+  <span class="kw">not</span> (<span class="ty">ISet</span>.is_empty (<span class="ty">ISet</span>.inter final_s afn.finaux))
+
+<span class="kw">let</span> () =
+  <span class="cm">(* ── AFN de Thompson pour (a+b)*b ──
+     États : 0(init), 1,2,3,4,5,6(fin)
+     Thompson union a+b puis concat avec b, puis Kleene.
+     Ici version simplifiée directe.                       *)</span>
+  <span class="kw">let</span> empty_list = <span class="ty">Array</span>.make <span class="nm">2</span> [] <span class="kw">in</span>
+  <span class="kw">let</span> mk () = <span class="ty">Array</span>.init <span class="nm">4</span> (<span class="kw">fun</span> _ -> <span class="ty">Array</span>.make <span class="nm">2</span> []) <span class="kw">in</span>
+  <span class="kw">let</span> d = mk () <span class="kw">in</span>
+  <span class="cm">(* AFN simple 2 états pour (a+b)*b *)</span>
+  d.(<span class="nm">0</span>).(<span class="nm">0</span>) <- [<span class="nm">0</span>];   <span class="cm">(* q0 -a→ q0 *)</span>
+  d.(<span class="nm">0</span>).(<span class="nm">1</span>) <- [<span class="nm">0</span>;<span class="nm">1</span>]; <span class="cm">(* q0 -b→ q0, q1 (non-déterministe) *)</span>
+  d.(<span class="nm">1</span>).(<span class="nm">0</span>) <- [];
+  d.(<span class="nm">1</span>).(<span class="nm">1</span>) <- [];
+  <span class="kw">let</span> afn = {
+    nb_etats = <span class="nm">2</span>; nb_lettres = <span class="nm">2</span>;
+    delta = d; eps = [| []; [] |];
+    q0 = <span class="nm">0</span>; finaux = <span class="ty">ISet</span>.singleton <span class="nm">1</span>;
+  } <span class="kw">in</span>
+  <span class="kw">let</span> encode w = <span class="ty">Array</span>.init (<span class="ty">String</span>.length w) (<span class="kw">fun</span> i ->
+    <span class="kw">if</span> w.[i] = 'a' <span class="kw">then</span> <span class="nm">0</span> <span class="kw">else</span> <span class="nm">1</span>) <span class="kw">in</span>
+  <span class="ty">List</span>.iter (<span class="kw">fun</span> w ->
+    Printf.printf <span class="st">"\"%-5s\" ∈ (a+b)*b : %b\n"</span> w
+      (<span class="fn">reconnait_afn</span> afn (encode w))
+  ) [<span class="st">"abb"</span>; <span class="st">"abba"</span>; <span class="st">"b"</span>; <span class="st">""</span>; <span class="st">"aab"</span>];
+  ignore empty_list</pre>
+    <div class="out"><div class="out-lbl">sortie simulée</div>
+"abb"  ∈ (a+b)*b : true<br>
+"abba" ∈ (a+b)*b : false<br>
+"b"    ∈ (a+b)*b : true<br>
+""     ∈ (a+b)*b : false<br>
+"aab"  ∈ (a+b)*b : true
+    </div>
+
+    <!-- Code 3: Déterminisation OCaml -->
+    <p style="margin-top:1.4rem;font-size:.88rem;font-weight:500">③ Déterminisation (construction des sous-ensembles) en OCaml</p>
+    <div class="pre-header" style="border-radius:var(--radius) var(--radius) 0 0">
+      <span class="pre-lang">OCaml — Subset construction</span>
+      <button class="copy-btn" onclick="copyCode(this)">↓ .ml</button>
+    </div>
+    <pre><span class="cm">(* ── Construction des sous-ensembles ──
+   Entrée  : AFN a
+   Sortie  : AFD équivalent (représenté par ses transitions)
+   Invariant : tous les états dans 'seen' ont été traités
+   Complexité : O(2^n × n × |Σ|) pire cas               *)</span>
+<span class="kw">module</span> <span class="ty">SSet</span> = <span class="ty">Set</span>.Make(<span class="ty">Int</span>)
+<span class="kw">module</span> <span class="ty">SMap</span> = <span class="ty">Map</span>.Make(<span class="ty">SSet</span>)
+
+<span class="kw">let</span> <span class="fn">determiniser</span> afn =
+  <span class="kw">let</span> eps_cl = <span class="fn">eps_cloture</span> afn <span class="kw">in</span>   <span class="cm">(* définie ci-dessus *)</span>
+  <span class="kw">let</span> q0' = eps_cl (<span class="ty">SSet</span>.singleton afn.q0) <span class="kw">in</span>
+  <span class="kw">let</span> id   = <span class="kw">ref</span> (<span class="ty">SMap</span>.singleton q0' <span class="nm">0</span>) <span class="kw">in</span>
+  <span class="kw">let</span> cpt  = <span class="kw">ref</span> <span class="nm">1</span> <span class="kw">in</span>
+  <span class="kw">let</span> todo = <span class="kw">ref</span> [q0'] <span class="kw">in</span>
+  <span class="kw">let</span> trans= <span class="kw">ref</span> [] <span class="kw">in</span>
+  <span class="kw">let</span> get s =   <span class="cm">(* obtient l'id de l'état-sous-ensemble s *)</span>
+    <span class="kw">match</span> <span class="ty">SMap</span>.find_opt s !id <span class="kw">with</span>
+    | <span class="ty">Some</span> i -> i
+    | <span class="ty">None</span>   ->
+        <span class="kw">let</span> i = !cpt <span class="kw">in incr</span> cpt;
+        id   := <span class="ty">SMap</span>.add s i !id;
+        todo := s :: !todo; i
+  <span class="kw">in</span>
+  <span class="kw">while</span> !todo <> [] <span class="kw">do</span>
+    <span class="kw">let</span> s = <span class="ty">List</span>.hd !todo <span class="kw">in</span>
+    todo := <span class="ty">List</span>.tl !todo;
+    <span class="kw">let</span> src = get s <span class="kw">in</span>
+    <span class="kw">for</span> a = <span class="nm">0</span> <span class="kw">to</span> afn.nb_lettres - <span class="nm">1</span> <span class="kw">do</span>
+      <span class="cm">(* δ'(s, a) = ε-cl( ∪_{q∈s} Δ(q,a) ) *)</span>
+      <span class="kw">let</span> succ = <span class="ty">SSet</span>.fold (<span class="kw">fun</span> q acc ->
+        <span class="ty">List</span>.fold_left (<span class="kw">fun</span> a' q' -> <span class="ty">SSet</span>.add q' a')
+          acc afn.delta.(q).(a)
+      ) s <span class="ty">SSet</span>.empty <span class="kw">in</span>
+      <span class="kw">let</span> succ' = eps_cl succ <span class="kw">in</span>
+      <span class="kw">if not</span> (<span class="ty">SSet</span>.is_empty succ') <span class="kw">then</span>
+        trans := (src, a, get succ') :: !trans
+    <span class="kw">done</span>
+  <span class="kw">done</span>;
+  <span class="cm">(* F' = { id(S) | S ∩ F ≠ ∅ } *)</span>
+  <span class="kw">let</span> finaux' = <span class="ty">SMap</span>.fold (<span class="kw">fun</span> s i acc ->
+    <span class="kw">if</span> <span class="ty">SSet</span>.exists (<span class="kw">fun</span> q -> <span class="ty">SSet</span>.mem q afn.finaux) s
+    <span class="kw">then</span> <span class="ty">SSet</span>.add i acc <span class="kw">else</span> acc
+  ) !id <span class="ty">SSet</span>.empty <span class="kw">in</span>
+  Printf.printf <span class="st">"AFD : %d états, %d transitions\n"</span> !cpt (<span class="ty">List</span>.length !trans);
+  <span class="ty">List</span>.iter (<span class="kw">fun</span> (s,a,d) ->
+    Printf.printf <span class="st">"  δ(%d,%c) = %d\n"</span> s (<span class="ty">Char</span>.chr (a + <span class="ty">Char</span>.code 'a')) d
+  ) (<span class="ty">List</span>.rev !trans);
+  Printf.printf <span class="st">"Finaux : {%s}\n"</span>
+    (<span class="ty">String</span>.concat <span class="st">","</span> (<span class="ty">List</span>.map string_of_int (<span class="ty">SSet</span>.elements finaux')))</pre>
+    <div class="out"><div class="out-lbl">sortie simulée (AFN (a+b)*b à 2 états)</div>
+AFD : 2 états, 4 transitions<br>
+&nbsp;&nbsp;δ(0,a) = 0<br>
+&nbsp;&nbsp;δ(0,b) = 1<br>
+&nbsp;&nbsp;δ(1,a) = 0<br>
+&nbsp;&nbsp;δ(1,b) = 1<br>
+Finaux : {1}
+    </div>
+
+    <button class="seen-btn" onclick="markSeen(3)" style="margin-top:.9rem">✓ Vu</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ S05 ══ -->
+<div class="section-card" id="s05" data-idx="4">
+  <div class="section-header" onclick="toggle(4)">
+    <div class="section-num">05</div>
+    <div class="section-title-wrap"><div class="section-title" id="st-4">Auto-évaluation — Questions de cours</div></div>
+    <div class="toggle" id="tog-4">▶</div>
+  </div>
+  <div class="section-body" id="b-4">
+    <div class="qcm-header">
+      <div>
+        <div class="qcm-score" id="score">Score final — </div>
+        <div class="qcm-timer" id="timer">⏱ 00:00</div>
+      </div>
+      <div class="qcm-btns">
+        <button class="btn" id="pause-btn" onclick="togglePause()">⏸ Pause</button>
+        <button class="btn" onclick="resetQCM()">↺ Reset</button>
+        <button class="btn" id="hide-btn" onclick="toggleHide()">👁 Masquer</button>
+        <button class="btn" onclick="newQCM()">🔀 Nouveau QCM</button>
+      </div>
+    </div>
+    <div style="font-family:var(--font-mono);font-size:.72rem;color:var(--muted);margin-bottom:.7rem">10 questions — tirage aléatoire</div>
+    <div id="qcm-cont"></div>
+    <button class="seen-btn" onclick="markSeen(4)">✓ Vu</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════ S06 ══ -->
+<div class="section-card" id="s06" data-idx="5">
+  <div class="section-header" onclick="toggle(5)">
+    <div class="section-num">06</div>
+    <div class="section-title-wrap"><div class="section-title" id="st-5">Contact &amp; Prise de rendez-vous</div></div>
+    <div class="toggle" id="tog-5">▶</div>
+  </div>
+  <div class="section-body" id="b-5">
+    <p style="font-size:.82rem;color:var(--muted);margin:.6rem 0 .9rem">Scannez le QR code ou cliquez sur le lien.</p>
+    <div class="contact-grid">
+      <a class="contact-card" href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank">
+        <div class="cc-icon">📋</div><div class="cc-label">Formulaire de retour</div><div class="cc-sub">Avis, erreur ou question.</div>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=5b8af5&bgcolor=10121a&data=https%3A%2F%2Fdocs.google.com%2Fforms%2Fd%2Fe%2F1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA%2Fviewform" alt="QR" style="border-radius:5px;border:1px solid var(--border);margin-top:.4rem"/>
+        <span style="font-family:var(--font-mono);font-size:.68rem;color:var(--accent)">Google Forms ↗</span>
+      </a>
+      <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/30min" target="_blank">
+        <div class="cc-icon">🎓</div><div class="cc-label">Élèves — 30 min</div><div class="cc-sub">Créneau individuel.</div>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=52c9a0&bgcolor=10121a&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2F30min" alt="QR" style="border-radius:5px;border:1px solid var(--border);margin-top:.4rem"/>
+        <span style="font-family:var(--font-mono);font-size:.68rem;color:var(--accent3)">Calendly ↗</span>
+      </a>
+      <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/appel-pro-formation-ou-collaboration-45-min" target="_blank">
+        <div class="cc-icon">🏫</div><div class="cc-label">Professeurs — 45 min</div><div class="cc-sub">Formation, collaboration.</div>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=f0b84a&bgcolor=10121a&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fappel-pro-formation-ou-collaboration-45-min" alt="QR" style="border-radius:5px;border:1px solid var(--border);margin-top:.4rem"/>
+        <span style="font-family:var(--font-mono);font-size:.68rem;color:var(--accent4)">Calendly ↗</span>
+      </a>
+      <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank">
+        <div class="cc-icon">👨‍👩‍👧</div><div class="cc-label">Parents — 15 min</div><div class="cc-sub">Présentation & suivi.</div>
+        <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=e8655a&bgcolor=10121a&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fpoint-parents-presentation-de-l-outil-15-min" alt="QR" style="border-radius:5px;border:1px solid var(--border);margin-top:.4rem"/>
+        <span style="font-family:var(--font-mono);font-size:.68rem;color:var(--accent2)">Calendly ↗</span>
+      </a>
+    </div>
+    <p style="font-family:var(--font-mono);font-size:.68rem;color:var(--muted);text-align:center;margin-top:1.3rem">© 2025 — MP2I/MPI Informatique — BO 2021 — Section 8.2 : Automates finis</p>
+    <button class="seen-btn" onclick="markSeen(5)">✓ Vu</button>
+  </div>
+</div>
+
+</div><!-- /sections -->
+
+<script>
+// ═══════════════════════════════════════════════════════
+// PROGRESS + TOGGLE
+// ═══════════════════════════════════════════════════════
+const seenArr = Array(6).fill(false);
+function toggle(i) {
+  const b = document.getElementById('b-'+i);
+  const t = document.getElementById('tog-'+i);
+  const open = b.classList.toggle('open');
+  t.classList.toggle('open', open);
+}
+function markSeen(i) {
+  seenArr[i] = true;
+  const card = document.querySelector('[data-idx="'+i+'"]');
+  card.classList.add('seen');
+  const st = document.getElementById('st-'+i);
+  if (st && !st.querySelector('.seen-badge')) {
+    const b = document.createElement('span');
+    b.className='seen-badge'; b.textContent='✓ Vu';
+    st.appendChild(b);
+  }
+  const n = seenArr.filter(Boolean).length;
+  document.getElementById('prog-text').textContent = n+' / 6 vus';
+  document.getElementById('prog-fill').style.width = Math.round(n/6*100)+'%';
+}
+toggle(0); // open first section
+
+// ═══════════════════════════════════════════════════════
+// AFD DEFINITIONS
+// ═══════════════════════════════════════════════════════
+const AFDS = {
+  endb: {
+    name:'(a+b)*b — finit par b',
+    states:['q₀','q₁'], alpha:['a','b'],
+    q0:0, accept:[1],
+    trans:[[0,1],[0,1]],
+    pos:[{x:170,y:115},{x:400,y:115}]
+  },
+  ab: {
+    name:'Contient "ab"',
+    states:['q₀','q₁','q₂'], alpha:['a','b'],
+    q0:0, accept:[2],
+    trans:[[1,0],[1,2],[2,2]],
+    pos:[{x:110,y:115},{x:295,y:115},{x:480,y:115}]
+  },
+  even: {
+    name:'Longueur paire',
+    states:['q₀','q₁'], alpha:['a','b'],
+    q0:0, accept:[0],
+    trans:[[1,1],[0,0]],
+    pos:[{x:170,y:115},{x:400,y:115}]
+  },
+  div3: {
+    name:'Entier binaire divisible par 3',
+    states:['q₀','q₁','q₂'], alpha:['0','1'],
+    q0:0, accept:[0],
+    trans:[[0,1],[2,0],[1,2]],
+    pos:[{x:110,y:115},{x:295,y:50},{x:480,y:115}]
+  }
+};
+
+let curAFD = AFDS.endb;
+let simWord='', simStep=0, simPath=[];
+let simTimer=null;
+
+function loadAFD(k) {
+  curAFD = AFDS[k];
+  const defaults = {endb:'aabb',ab:'aab',even:'abab',div3:'110'};
+  document.getElementById('afd-word').value = defaults[k]||'';
+  resetSim();
+  drawAFD(-1,null);
+}
+
+function getPath(afd, w) {
+  let q = afd.q0; const path=[q];
+  for(const ch of w) {
+    const li = afd.alpha.indexOf(ch);
+    if(li<0) return null;
+    q = afd.trans[q][li]; path.push(q);
+  }
+  return path;
+}
+
+function drawAFD(hl, htrans) {
+  const canvas = document.getElementById('c-afd');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.clientWidth||700, H=230, dpr=window.devicePixelRatio||1;
+  canvas.width=W*dpr; canvas.height=H*dpr; ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,W,H);
+  const R=28;
+  const afd = curAFD;
+  const col={bg:'#0d0f13',node:'#1c1f2b',accept:'rgba(82,201,160,.25)',active:'rgba(91,138,245,.35)',text:'#e4e8f4',muted:'#5b6280',accent:'#5b8af5',green:'#52c9a0',edge:'#5b6280',hi:'#f0b84a'};
+
+  function arrow(x1,y1,x2,y2,c){
+    const ang=Math.atan2(y2-y1,x2-x1),L=10;
+    ctx.save();ctx.fillStyle=c||col.edge;
+    ctx.beginPath();ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-L*Math.cos(ang-.4),y2-L*Math.sin(ang-.4));
+    ctx.lineTo(x2-L*Math.cos(ang+.4),y2-L*Math.sin(ang+.4));
+    ctx.closePath();ctx.fill();ctx.restore();
+  }
+
+  const pos=afd.pos;
+  // edges
+  for(let s=0;s<afd.states.length;s++){
+    for(let li=0;li<afd.alpha.length;li++){
+      const t=afd.trans[s][li];
+      const {x:x1,y:y1}=pos[s],{x:x2,y:y2}=pos[t];
+      const isHi = htrans&&htrans[0]===s&&htrans[1]===li;
+      const c=isHi?col.hi:col.edge;
+      if(s===t){
+        ctx.save();ctx.strokeStyle=c;ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.arc(x1,y1-R-10,15,.3,Math.PI*2-.3);ctx.stroke();ctx.restore();
+        arrow(x1-5,y1-R-10,x1+7,y1-R+2,c);
+        ctx.fillStyle=isHi?col.hi:col.muted;ctx.font='bold 11px DM Mono,monospace';ctx.textAlign='center';
+        ctx.fillText(afd.alpha[li],x1,y1-R-30);
+      } else {
+        const dx=x2-x1,dy=y2-y1,d=Math.sqrt(dx*dx+dy*dy);
+        const ux=dx/d,uy=dy/d;
+        const off=li===0?7:-7;
+        const ox=-uy*off,oy=ux*off;
+        const sx=x1+ux*R+ox,sy=y1+uy*R+oy;
+        const ex=x2-ux*(R+1)+ox,ey=y2-uy*(R+1)+oy;
+        const mx=(sx+ex)/2,my=(sy+ey)/2;
+        ctx.save();ctx.strokeStyle=c;ctx.lineWidth=1.5;
+        ctx.beginPath();ctx.moveTo(sx,sy);ctx.quadraticCurveTo(mx,my,ex,ey);ctx.stroke();ctx.restore();
+        arrow(mx,my,ex,ey,c);
+        ctx.fillStyle=isHi?col.hi:col.muted;ctx.font='bold 11px DM Mono,monospace';ctx.textAlign='center';
+        ctx.fillText(afd.alpha[li],mx+(afd.alpha.length>1&&li===1?0:0),my-6);
+      }
+    }
+  }
+  // init arrow
+  const {x:ix,y:iy}=pos[afd.q0];
+  ctx.save();ctx.strokeStyle=col.muted;ctx.lineWidth=1.5;
+  ctx.beginPath();ctx.moveTo(ix-55,iy);ctx.lineTo(ix-R-2,iy);ctx.stroke();ctx.restore();
+  arrow(ix-55,iy,ix-R-2,iy,col.muted);
+  // nodes
+  for(let s=0;s<afd.states.length;s++){
+    const {x,y}=pos[s];
+    const isAcc=afd.accept.includes(s),isHl=s===hl;
+    ctx.save();
+    ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);
+    ctx.fillStyle=isHl?col.active:isAcc?col.accept:col.node;ctx.fill();
+    ctx.strokeStyle=isHl?col.accent:isAcc?col.green:'#363a52';ctx.lineWidth=isHl?2.5:1.5;ctx.stroke();
+    if(isAcc){ctx.beginPath();ctx.arc(x,y,R-5,0,Math.PI*2);ctx.strokeStyle=isHl?col.accent:col.green;ctx.lineWidth=1;ctx.stroke();}
+    ctx.fillStyle=col.text;ctx.font='bold 13px DM Mono,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(afd.states[s],x,y);ctx.restore();
+  }
+}
+
+function resetSim(){
+  simStep=0;simPath=[];
+  if(simTimer){clearTimeout(simTimer);simTimer=null;}
+  document.getElementById('r-afd').textContent='';
+  document.getElementById('r-afd').className='result';
+  drawAFD(-1,null);
+}
+function runSim(){
+  const w=document.getElementById('afd-word').value;
+  simWord=w; simPath=getPath(curAFD,w);
+  if(!simPath){document.getElementById('r-afd').textContent='⚠ Symbole hors alphabet';return;}
+  simStep=0; doStep();
+}
+function doStep(){
+  if(simStep>=simPath.length){
+    const q=simPath[simPath.length-1],acc=curAFD.accept.includes(q);
+    const el=document.getElementById('r-afd');
+    el.textContent=acc?'✓ ACCEPTÉ — δ*(q₀,"'+simWord+'") = '+curAFD.states[q]+' ∈ F':'✗ REJETÉ — δ*(q₀,"'+simWord+'") = '+curAFD.states[q]+' ∉ F';
+    el.className='result '+(acc?'ok':'ko');
+    drawAFD(q,null);return;
+  }
+  const q=simPath[simStep],letter=simStep>0?simWord[simStep-1]:null;
+  const li=letter?curAFD.alpha.indexOf(letter):-1;
+  const ht=simStep>0?[simPath[simStep-1],li]:null;
+  drawAFD(q,ht);
+  const el=document.getElementById('r-afd');
+  el.textContent=simStep===0?'→ État initial : '+curAFD.states[q]:'→ Lu "'+letter+'" : '+curAFD.states[simPath[simStep-1]]+' → '+curAFD.states[q];
+  el.className='result step';
+  simStep++;
+  simTimer=setTimeout(doStep,650);
+}
+function stepSim(){
+  if(simTimer){clearTimeout(simTimer);simTimer=null;}
+  if(!simPath.length){
+    const w=document.getElementById('afd-word').value;
+    simWord=w;simPath=getPath(curAFD,w);
+    if(!simPath){document.getElementById('r-afd').textContent='⚠ Symbole hors alphabet';return;}
+  }
+  if(simStep>=simPath.length){resetSim();return;}
+  const q=simPath[simStep],letter=simStep>0?simWord[simStep-1]:null;
+  const li=letter?curAFD.alpha.indexOf(letter):-1;
+  const ht=simStep>0?[simPath[simStep-1],li]:null;
+  drawAFD(q,ht);
+  const el=document.getElementById('r-afd');
+  if(simStep===simPath.length-1){
+    const acc=curAFD.accept.includes(q);
+    el.textContent=acc?'✓ ACCEPTÉ — '+curAFD.states[q]+' ∈ F':'✗ REJETÉ — '+curAFD.states[q]+' ∉ F';
+    el.className='result '+(acc?'ok':'ko');
+  } else {
+    el.textContent=simStep===0?'→ État initial : '+curAFD.states[q]:'→ Lu "'+letter+'" : '+curAFD.states[simPath[simStep-1]]+' → '+curAFD.states[q];
+    el.className='result step';
+  }
+  simStep++;
+}
+
+// ═══════════════════════════════════════════════════════
+// THOMPSON VISUALIZER
+// ═══════════════════════════════════════════════════════
+const TH_DESCS = {
+  empty: {label:'∅ (langage vide)',desc:'Deux états i et f. Aucune transition. Aucun chemin de i vers f. L(∅) = ∅.',color:'#e8655a'},
+  eps:   {label:'ε (mot vide)',    desc:'i →ε f. Une seule ε-transition. L(ε) = {ε}.',color:'#5b8af5'},
+  char:  {label:'a (lettre)',      desc:'i →a f. Une transition étiquetée a. L(a) = {a}.',color:'#52c9a0'},
+  union: {label:'r + s (union)',   desc:'Nouvel état initial i\' avec ε vers i(r) et i(s). Nouvel état final f\' avec ε depuis f(r) et f(s). L(r+s) = L(r) ∪ L(s).',color:'#f0b84a'},
+  concat:{label:'r · s (concaténation)',desc:'f(r) relie par ε à i(s) (ou fusion). L(r·s) = L(r)·L(s).',color:'#b87af5'},
+  star:  {label:'r* (Kleene)',     desc:'Nouvel i\' acceptant avec ε vers i(r). ε de f(r) vers i(r) (boucle) et vers f\'. ε de i\' vers f\'. L(r*) = L(r)*.',color:'#52c9a0'}
+};
+
+function showThompson(type) {
+  const canvas=document.getElementById('c-thompson');
+  const ctx=canvas.getContext('2d');
+  const W=canvas.clientWidth||700,H=200,dpr=window.devicePixelRatio||1;
+  canvas.width=W*dpr;canvas.height=H*dpr;ctx.scale(dpr,dpr);
+  ctx.clearRect(0,0,W,H);
+  const desc=TH_DESCS[type];
+  document.getElementById('r-thompson').textContent=desc.label+' — '+desc.desc;
+
+  const c={bg:'#0d0f13',node:'#1c1f2b',init:'rgba(91,138,245,.3)',fin:'rgba(82,201,160,.3)',edge:desc.color,text:'#e4e8f4',eps:'#5b6280'};
+  const R=24;
+
+  function node(x,y,lbl,isInit,isAcc){
+    ctx.save();
+    ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);
+    ctx.fillStyle=isAcc?c.fin:isInit?c.init:c.node;ctx.fill();
+    ctx.strokeStyle=isAcc?'#52c9a0':isInit?'#5b8af5':'#363a52';ctx.lineWidth=isAcc||isInit?2:1.5;ctx.stroke();
+    if(isAcc){ctx.beginPath();ctx.arc(x,y,R-5,0,Math.PI*2);ctx.strokeStyle='#52c9a0';ctx.lineWidth=1;ctx.stroke();}
+    ctx.fillStyle=c.text;ctx.font='12px DM Mono,monospace';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText(lbl,x,y);ctx.restore();
+  }
+  function arr(x1,y1,x2,y2,lbl,col,dashed){
+    const ang=Math.atan2(y2-y1,x2-x1),d=Math.sqrt((x2-x1)**2+(y2-y1)**2);
+    const sx=x1+(x2-x1)*R/d,sy=y1+(y2-y1)*R/d;
+    const ex=x2-(x2-x1)*(R+1)/d,ey=y2-(y2-y1)*(R+1)/d;
+    ctx.save();ctx.strokeStyle=col||c.edge;ctx.lineWidth=1.5;
+    if(dashed)ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.moveTo(sx,sy);ctx.lineTo(ex,ey);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle=col||c.edge;
+    ctx.beginPath();ctx.moveTo(ex,ey);
+    const L=9;ctx.lineTo(ex-L*Math.cos(ang-.4),ey-L*Math.sin(ang-.4));
+    ctx.lineTo(ex-L*Math.cos(ang+.4),ey-L*Math.sin(ang+.4));
+    ctx.closePath();ctx.fill();
+    if(lbl){ctx.fillStyle=col||c.edge;ctx.font='bold 11px DM Mono,monospace';ctx.textAlign='center';
+      ctx.fillText(lbl,(sx+ex)/2,(sy+ey)/2-8);}
+    ctx.restore();
+  }
+  function epsilonBox(x1,y1,x2,y2){arr(x1,y1,x2,y2,'ε',c.eps,true);}
+
+  if(type==='empty'){
+    node(200,100,'i',true,false);node(500,100,'f',false,true);
+    ctx.save();ctx.fillStyle='#5b6280';ctx.font='italic 12px DM Mono,monospace';ctx.textAlign='center';
+    ctx.fillText('(aucune transition)',350,140);ctx.restore();
+  } else if(type==='eps'){
+    node(200,100,'i',true,false);node(500,100,'f',false,true);
+    epsilonBox(200,100,500,100);
+  } else if(type==='char'){
+    node(200,100,'i',true,false);node(500,100,'f',false,true);
+    arr(200,100,500,100,'a',desc.color,false);
+  } else if(type==='union'){
+    // i' - ε -> i_r, i_s ; f_r, f_s - ε -> f'
+    node(80,100,'i\'',true,false);node(230,60,'i_r',true,false);node(230,140,'i_s',true,false);
+    node(440,60,'f_r',false,true);node(440,140,'f_s',false,true);node(600,100,'f\'',false,true);
+    epsilonBox(80,100,230,60);epsilonBox(80,100,230,140);
+    // N(r) block
+    ctx.save();ctx.strokeStyle='rgba(240,184,74,.3)';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+    ctx.strokeRect(270,30,120,60);ctx.setLineDash([]);ctx.fillStyle='rgba(240,184,74,.15)';ctx.fillRect(270,30,120,60);
+    ctx.fillStyle=desc.color;ctx.font='11px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('N(r)',330,65);ctx.restore();
+    ctx.save();ctx.strokeStyle='rgba(184,122,245,.3)';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+    ctx.strokeRect(270,110,120,60);ctx.setLineDash([]);ctx.fillStyle='rgba(184,122,245,.15)';ctx.fillRect(270,110,120,60);
+    ctx.fillStyle='#b87af5';ctx.font='11px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('N(s)',330,145);ctx.restore();
+    epsilonBox(440,60,600,100);epsilonBox(440,140,600,100);
+  } else if(type==='concat'){
+    node(100,100,'i_r',true,false);
+    ctx.save();ctx.strokeStyle='rgba(91,138,245,.3)';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+    ctx.strokeRect(145,70,130,60);ctx.setLineDash([]);ctx.fillStyle='rgba(91,138,245,.1)';ctx.fillRect(145,70,130,60);
+    ctx.fillStyle='#5b8af5';ctx.font='11px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('N(r)',210,105);ctx.restore();
+    node(300,100,'f_r/i_s',false,false);
+    ctx.save();ctx.strokeStyle='rgba(184,122,245,.3)';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+    ctx.strokeRect(345,70,130,60);ctx.setLineDash([]);ctx.fillStyle='rgba(184,122,245,.1)';ctx.fillRect(345,70,130,60);
+    ctx.fillStyle='#b87af5';ctx.font='11px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('N(s)',410,105);ctx.restore();
+    node(500,100,'f_s',false,true);
+    epsilonBox(300,100,500,100);
+  } else if(type==='star'){
+    node(80,100,'i\'',true,true);
+    ctx.save();ctx.strokeStyle='rgba(82,201,160,.3)';ctx.lineWidth=1;ctx.setLineDash([4,3]);
+    ctx.strokeRect(185,60,200,80);ctx.setLineDash([]);ctx.fillStyle='rgba(82,201,160,.08)';ctx.fillRect(185,60,200,80);
+    ctx.fillStyle='#52c9a0';ctx.font='11px DM Mono,monospace';ctx.textAlign='center';ctx.fillText('N(r)',285,105);ctx.restore();
+    node(200,100,'i_r',true,false);node(380,100,'f_r',false,false);
+    node(550,100,'f\'',false,true);
+    epsilonBox(80,100,200,100);
+    // loop back
+    ctx.save();ctx.strokeStyle=c.eps;ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
+    ctx.beginPath();ctx.arc(290,100,110,.1,Math.PI-.1,true);ctx.stroke();ctx.setLineDash([]);ctx.restore();
+    arr(290,100-108,200+5,100+5,'ε',c.eps,false);
+    epsilonBox(380,100,550,100);
+    epsilonBox(80,100,550,100);
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// DÉTERMINISATION
+// ═══════════════════════════════════════════════════════
+const DET_AFNS = {
+  ab: {
+    name:'AFN pour "contient ab"',
+    nb_etats:3, nb_lettres:2, alpha:['a','b'],
+    delta:[[[ 1],[0]],[[1],[2]],[[2],[2]]],  // delta[q][a] = list
+    eps:[[],[],[]],
+    q0:0, finaux:[2]
+  },
+  endb: {
+    name:'AFN pour "(a+b)*b" (non-det)',
+    nb_etats:2, nb_lettres:2, alpha:['a','b'],
+    delta:[[[0],[0,1]],[[],[]]],
+    eps:[[],[]],
+    q0:0, finaux:[1]
+  },
+  a_or_b: {
+    name:'AFN pour "a | b" (union Thompson)',
+    nb_etats:6, nb_lettres:2, alpha:['a','b'],
+    delta:[[[],[]],[[2],[]], [[],[]], [[],[3]], [[],[]], [[],[]]],
+    eps:[[1,3],[],[ 5],[],[5],[]],
+    q0:0, finaux:[5]
+  }
+};
+let detAFN = DET_AFNS.ab;
+let detSteps=[];
+
+function loadDet(k){detAFN=DET_AFNS[k];detSteps=[];document.getElementById('det-display').innerHTML='';}
+
+function eps_cl(afn, initSet) {
+  const visited=new Set(initSet);
+  const queue=[...initSet];
+  while(queue.length){
+    const q=queue.shift();
+    for(const q2 of afn.eps[q]) if(!visited.has(q2)){visited.add(q2);queue.push(q2);}
+  }
+  return [...visited].sort((a,b)=>a-b);
+}
+
+function setKey(arr){return arr.join(',');}
+
+function runDet(){
+  const afn=detAFN;
+  const q0p=eps_cl(afn,[afn.q0]);
+  const seen=new Map();
+  seen.set(setKey(q0p),{id:0,set:q0p,done:false});
+  const queue=[q0p];
+  const transitions=[];
+  let idCnt=1;
+  while(queue.length){
+    const S=queue.shift();
+    const sk=setKey(S);
+    const entry=seen.get(sk);
+    if(entry.done)continue;
+    entry.done=true;
+    for(let a=0;a<afn.nb_lettres;a++){
+      const raw=[];
+      for(const q of S) for(const q2 of afn.delta[q][a]) raw.push(q2);
+      const T=eps_cl(afn,[...new Set(raw)]);
+      if(!T.length)continue;
+      const tk=setKey(T);
+      if(!seen.has(tk)){seen.set(tk,{id:idCnt++,set:T,done:false});queue.push(T);}
+      transitions.push({from:entry.id,letter:afn.alpha[a],to:seen.get(tk).id});
+    }
+  }
+  // Build HTML table
+  let html='<div style="margin:.3rem 0;font-family:var(--font-mono);font-size:.76rem;color:var(--muted)">AFN : <b style="color:var(--text)">'+afn.name+'</b> — '+afn.nb_etats+' états → AFD : <b style="color:var(--accent3)">'+seen.size+' états</b></div>';
+  html+='<div class="det-table"><table><thead><tr><th>État AFD</th><th>Sous-ensemble</th>';
+  for(const a of afn.alpha)html+=`<th>δ'(·,${a})</th>`;
+  html+='<th>Acceptant ?</th></tr></thead><tbody>';
+  for(const [,{id,set}] of seen){
+    const isInit=id===0;
+    const isAcc=set.some(q=>afn.finaux.includes(q));
+    const stateLabel=(isInit?'<span class="det-init">→</span>':'')+id+(isAcc?'<span class="det-accept">*</span>':'');
+    const setLabel='{'+set.join(',')+'}';
+    html+=`<tr><td>${stateLabel}</td><td style="color:var(--accent)">${setLabel}</td>`;
+    for(const a of afn.alpha){
+      const tr=transitions.find(t=>t.from===id&&t.letter===a);
+      html+=`<td>${tr?tr.to:'⊥'}</td>`;
+    }
+    html+=`<td>${isAcc?'<span class="det-accept">✓</span>':'✗'}</td></tr>`;
+  }
+  html+='</tbody></table></div>';
+  html+=`<div style="font-family:var(--font-mono);font-size:.75rem;color:var(--muted);margin-top:.4rem">
+    ${transitions.length} transitions, états acceptants : {${[...seen.values()].filter(e=>e.set.some(q=>detAFN.finaux.includes(q))).map(e=>e.id).join(',')}}
+  </div>`;
+  document.getElementById('det-display').innerHTML=html;
+}
+function resetDet(){document.getElementById('det-display').innerHTML='';}
+
+// ═══════════════════════════════════════════════════════
+// PRODUIT D'AUTOMATES
+// ═══════════════════════════════════════════════════════
+let prodAFDs=[AFDS.endb, AFDS.ab];
+function setProd(idx,k){prodAFDs[idx]=AFDS[k];document.getElementById('r-prod').textContent='';document.getElementById('prod-details').textContent='';}
+
+function runProd(){
+  const w=document.getElementById('prod-word').value;
+  const a1=prodAFDs[0],a2=prodAFDs[1];
+  if(a1.alpha.join('!') !== a2.alpha.join('!')){
+    document.getElementById('r-prod').textContent='⚠ Alphabets différents — product non défini pour ces deux AFD';
+    document.getElementById('r-prod').className='result step';return;
+  }
+  let q1=a1.q0,q2=a2.q0;
+  let trace='État initial : ('+a1.states[q1]+', '+a2.states[q2]+')\n';
+  for(const ch of w){
+    const li=a1.alpha.indexOf(ch);
+    if(li<0){document.getElementById('r-prod').textContent='⚠ Symbole hors alphabet';return;}
+    const nq1=a1.trans[q1][li],nq2=a2.trans[q2][li];
+    trace+='Lu "'+ch+'" : ('+a1.states[q1]+','+a2.states[q2]+') → ('+a1.states[nq1]+','+a2.states[nq2]+')\n';
+    q1=nq1;q2=nq2;
+  }
+  const acc1=a1.accept.includes(q1),acc2=a2.accept.includes(q2);
+  const acc=acc1&&acc2;
+  const el=document.getElementById('r-prod');
+  el.textContent=(acc?'✓ ACCEPTÉ':'✗ REJETÉ')+' — A₁: '+(acc1?'✓':'✗')+' ('+a1.states[q1]+') | A₂: '+(acc2?'✓':'✗')+' ('+a2.states[q2]+')';
+  el.className='result '+(acc?'ok':'ko');
+  document.getElementById('prod-details').textContent=trace;
+}
+
+// ═══════════════════════════════════════════════════════
+// QCM
+// ═══════════════════════════════════════════════════════
+const QUESTIONS=[
+  {q:'Un AFD est un quintuplet. Quelle est la bonne définition de la fonction de transition ?',opts:['δ : Q → Q','δ : Q × Σ → Q','δ : Q × Σ → 𝒫(Q)','δ : Σ × Σ → Q'],ans:1,exp:'δ : Q × Σ → Q est la définition de la transition d\'un AFD : depuis un état et un symbole, on arrive dans exactement un état (déterminisme). Pour un AFN, on aurait δ : Q × Σ → 𝒫(Q).'},
+  {q:'La ε-fermeture ε-cl(q) d\'un état q dans un AFN est…',opts:['L\'ensemble des états atteignables par exactement une ε-transition','L\'ensemble des états atteignables par 0 ou plusieurs ε-transitions','L\'ensemble des états finaux de l\'AFN','L\'ensemble de tous les états de l\'AFN'],ans:1,exp:'ε-cl(q) contient q lui-même (0 ε-transition) et tous les états atteignables par une ou plusieurs ε-transitions. On le calcule par BFS/DFS en ne suivant que les ε-transitions.'},
+  {q:'Dans la construction de Thompson pour r*, combien de nouveaux états sont ajoutés ?',opts:['0','1','2','|N(r)|'],ans:2,exp:'Thompson pour r* ajoute exactement 2 nouveaux états : un nouvel état initial (qui est aussi acceptant) et un nouvel état final. Les ε-transitions relient ces états à N(r).'},
+  {q:'La déterminisation (construction des sous-ensembles) d\'un AFN à n états produit un AFD avec au plus…',opts:['n états','n² états','2ⁿ états','n·|Σ| états'],ans:2,exp:'Chaque état de l\'AFD déterminisé correspond à un sous-ensemble d\'états de l\'AFN. Il y a 2ⁿ sous-ensembles, d\'où au plus 2ⁿ états. En pratique, souvent bien moins sont atteignables.'},
+  {q:'Pour construire l\'AFD reconnaissant le complémentaire d\'un langage régulier L, on…',opts:['Inverse toutes les transitions de l\'AFD de L','Échange états initiaux et finaux de l\'AFD de L','Complète l\'AFD de L puis échange F et Q\\F','Ajoute un nouvel état initial et des ε-transitions'],ans:2,exp:'Pour compléter le complémentaire : (1) on complète l\'AFD de L en ajoutant un état puits (toutes les transitions manquantes →puits), (2) on échange les rôles des états acceptants et non-acceptants : F\' = Q \\ F.'},
+  {q:'Qu\'est-ce que δ*(q, w) représente dans un AFD ?',opts:['Le nombre de transitions lues','L\'état atteint depuis q après lecture complète de w','L\'ensemble des mots acceptés depuis q','La longueur du chemin de q₀ à q'],ans:1,exp:'δ*(q, w) est la fonction de transition étendue, définie inductivement : δ*(q,ε)=q et δ*(q,wa)=δ(δ*(q,w),a). Elle donne l\'état final atteint depuis q après avoir lu le mot entier w.'},
+  {q:'Quel formalisme la construction de Thompson transforme-t-elle ?',opts:['AFD → AFN','AFN → AFD','Expression régulière → AFN','AFN → Expression régulière'],ans:2,exp:'La construction de Thompson transforme une expression régulière en AFN, de manière inductive sur la structure de l\'expression. C\'est l\'une des deux directions du théorème de Kleene (l\'autre étant AFD → ExpReg).'},
+  {q:'L\'intersection de deux langages réguliers L₁ et L₂ peut être reconnue par…',opts:['Un AFD dont les états sont des paires (q₁, q₂) ∈ Q₁ × Q₂','L\'union des AFD de L₁ et L₂','La concaténation des AFD de L₁ et L₂','Aucun automate fini (l\'intersection n\'est pas régulière)'],ans:0,exp:'La construction produit (ou automate produit) : états = Q₁ × Q₂, transition δ((q₁,q₂),a) = (δ₁(q₁,a), δ₂(q₂,a)), états acceptants = F₁ × F₂. Cet AFD reconnaît exactement L₁ ∩ L₂.'},
+  {q:'Un AFD A est dit complet (ou total) si…',opts:['Tous ses états sont acceptants','La fonction δ est définie pour tout (q, a) ∈ Q × Σ','Il reconnaît Σ*','Il n\'a qu\'un seul état'],ans:1,exp:'Un AFD complet a une fonction de transition totale : pour tout état q et toute lettre a, δ(q,a) est défini. On peut toujours compléter un AFD partiel en ajoutant un état puits non-acceptant.'},
+  {q:'Lequel de ces langages est reconnaissable par un AFD ?',opts:['{aⁿbⁿ | n ≥ 0}','L\'ensemble des palindromes sur {a,b}','Les mots sur {a,b,c} dont la somme des indices des lettres est paire','{ww | w ∈ {a,b}*}'],ans:2,exp:'Les mots dont la somme des indices (a=1, b=2, c=3) est paire : la parité d\'une somme ne dépend que du reste modulo 2, qu\'on peut tracker dans 2 états. Les autres langages sont non réguliers (lemme de pompage).'},
+  {q:'Dans la représentation graphique d\'un AFD, comment note-t-on les états acceptants ?',opts:['Par un cercle avec une croix','Par un double cercle','Par une flèche entrante supplémentaire','Par une couleur rouge'],ans:1,exp:'Convention universelle : les états acceptants (finaux) sont représentés par un double cercle. L\'état initial est indiqué par une flèche entrante sans source. Cette notation est celle utilisée dans tous les manuels et dans le BO.'},
+  {q:'Soit un AFN à 4 états. La déterminisation peut nécessiter au plus combien d\'états pour l\'AFD équivalent ?',opts:['4','8','16','Illimité'],ans:2,exp:'Avec n=4 états, la construction des sous-ensembles produit au plus 2⁴ = 16 états (un pour chaque sous-ensemble de Q). Il existe des familles d\'AFN pour lesquelles cette borne est atteinte.'}
+];
+
+let qcmQ=[], qcmAns=[], paused=false, secs=0, interval, hideExpl=false;
+
+function buildQCM(){
+  const sh=[...QUESTIONS].sort(()=>Math.random()-.5);
+  qcmQ=sh.slice(0,10); qcmAns=Array(10).fill(null); hideExpl=false;
+  const cont=document.getElementById('qcm-cont');
+  cont.innerHTML='';
+  qcmQ.forEach((q,i)=>{
+    const card=document.createElement('div');card.className='q-card';card.id='q-'+i;
+    card.innerHTML=`<div class="q-text"><span style="font-family:var(--font-mono);font-size:.7rem;color:var(--accent);margin-right:.4rem">Q${i+1}</span>${q.q}</div>
+      <div class="options">${q.opts.map((o,j)=>`<button class="opt" onclick="ansQ(${i},${j})">${o}</button>`).join('')}</div>
+      <div class="expl" id="e-${i}">${q.exp}</div>`;
+    cont.appendChild(card);
+  });
+  updateScore();
+}
+function ansQ(qi,ai){
+  if(qcmAns[qi]!==null)return;
+  qcmAns[qi]=ai;
+  const q=qcmQ[qi];
+  const card=document.getElementById('q-'+qi);
+  card.querySelectorAll('.opt').forEach((b,j)=>{
+    b.disabled=true;
+    if(j===q.ans)b.classList.add('ok');
+    else if(j===ai)b.classList.add('bad');
+  });
+  if(!hideExpl)document.getElementById('e-'+qi).classList.add('show');
+  updateScore();
+}
+function updateScore(){
+  const done=qcmAns.filter(x=>x!==null).length;
+  const ok=qcmAns.filter((x,i)=>x===qcmQ[i]?.ans).length;
+  document.getElementById('score').textContent=done>0?`Score : ${ok} / ${done} (${Math.round(ok/done*100)}%)`:'Score final — ';
+}
+function resetQCM(){secs=0;buildQCM();}
+function newQCM(){secs=0;buildQCM();}
+function togglePause(){paused=!paused;document.getElementById('pause-btn').textContent=paused?'▶ Reprendre':'⏸ Pause';}
+function toggleHide(){
+  hideExpl=!hideExpl;
+  document.getElementById('hide-btn').textContent=hideExpl?'👁 Afficher':'👁 Masquer';
+  document.querySelectorAll('.expl').forEach(e=>{if(!hideExpl&&e.dataset.forced)e.classList.add('show');else if(hideExpl)e.classList.remove('show');});
+}
+
+function startTimer(){
+  interval=setInterval(()=>{
+    if(!paused){secs++;
+      const el=document.getElementById('timer');
+      if(el)el.textContent='⏱ '+String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
+    }
+  },1000);
+}
+
+// ═══════════════════════════════════════════════════════
+// CODE TABS + COPY
+// ═══════════════════════════════════════════════════════
+function switchTab(e,panelId,tabsId){
+  const tabs=document.getElementById(tabsId).querySelectorAll('.tab');
+  tabs.forEach(t=>t.classList.remove('active'));
+  e.target.classList.add('active');
+  const wrap=document.getElementById(panelId).parentElement;
+  wrap.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById(panelId).classList.add('active');
+}
+function copyCode(btn){
+  const pre=btn.closest('.pre-header').nextElementSibling;
+  if(pre)navigator.clipboard.writeText(pre.textContent).then(()=>{
+    const o=btn.textContent;btn.textContent='✓ Copié !';setTimeout(()=>btn.textContent=o,1500);
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  drawAFD(-1,null);
+  showThompson('char');
+  buildQCM();
+  startTimer();
+});
+window.addEventListener('resize',()=>drawAFD(-1,null));
+</script>
+</body>
+</html>
